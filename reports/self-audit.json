@@ -1,0 +1,264 @@
+{
+  "schema": "nivi-assure/report@1",
+  "app": {
+    "name": "code-assure",
+    "target": "repo:code-assure",
+    "commit": "11dfacc",
+    "stack": [
+      "Flutter",
+      "Python",
+      "Firebase",
+      "Cloudflare Workers"
+    ]
+  },
+  "assessed_at": "2026-12-15T19:40:38+00:00",
+  "engine": {
+    "name": "code-assure",
+    "version": "0.1.0",
+    "layers": [
+      "L1"
+    ],
+    "rules": 14,
+    "analyzer_errors": []
+  },
+  "grade": "A",
+  "score": 100,
+  "grade_drivers": [],
+  "verdict": {
+    "ship": true,
+    "headline": "Ready, with the hygiene items below on the roadmap.",
+    "proven_severe": 0,
+    "unconfirmed_severe": 0,
+    "path_to_b": {
+      "target": "B",
+      "finding_ids": [],
+      "effort_days": 0.0
+    }
+  },
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "root_causes": [],
+  "findings": [],
+  "gaps": [
+    {
+      "id": "G1",
+      "title": "Threat model / data-flow inventory",
+      "present": true,
+      "evidence": "Mentioned in docs/SCORING.md",
+      "why_it_matters": "Without it nobody can answer 'where does personal or payment data go?'"
+    },
+    {
+      "id": "G2",
+      "title": "SBOM (software bill of materials)",
+      "present": true,
+      "evidence": "Found: .github/workflows/release.yml",
+      "why_it_matters": "Procurement and due-diligence questionnaires increasingly ask for one."
+    },
+    {
+      "id": "G2b",
+      "title": "AI provenance (which changes were agent-written)",
+      "present": true,
+      "evidence": "1 of the last 1 commits carry an AI Co-Authored-By trailer.",
+      "why_it_matters": "Auditors and acquirers ask which code an agent wrote and who reviewed it."
+    },
+    {
+      "id": "G3",
+      "title": "Secrets held in a secret manager",
+      "present": true,
+      "evidence": "Secret-manager / CI-secret usage in scanner/code_assure/gaps.py",
+      "why_it_matters": "Without central secrets, rotation after a leak is manual and usually skipped."
+    },
+    {
+      "id": "G4",
+      "title": "Human review gate for sensitive paths (CODEOWNERS)",
+      "present": true,
+      "evidence": ".github/CODEOWNERS",
+      "why_it_matters": "Agent-authored changes to auth, payments and data rules can merge unreviewed."
+    },
+    {
+      "id": "G5",
+      "title": "Incident response / security contact",
+      "present": true,
+      "evidence": "SECURITY.md",
+      "why_it_matters": "GDPR / DPDP / CCPA breach-notification clocks start at discovery."
+    },
+    {
+      "id": "A7",
+      "title": "Security observability (audit log of sensitive actions)",
+      "present": true,
+      "evidence": "Audit logging referenced in app/lib/widgets/score_help.dart",
+      "why_it_matters": "After an incident you cannot answer 'who accessed what'."
+    },
+    {
+      "id": "A8",
+      "title": "Security behaviour covered by tests",
+      "present": true,
+      "evidence": "4 test file(s), 1 touching auth/permissions/tenancy.",
+      "why_it_matters": "Generated tests that mock everything give coverage without testing any security behaviour."
+    }
+  ],
+  "roadmap": {
+    "30": [],
+    "60": [],
+    "90": []
+  },
+  "compliance": [
+    {
+      "framework": "OWASP Top 10",
+      "control": "A01:2021 Broken Access Control",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "SOC 2",
+      "control": "CC6.1 Logical access",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "ISO 27001",
+      "control": "A.8.3 Information access restriction",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP Top 10",
+      "control": "A07:2021 Identification & Authentication Failures",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "ISO 27001",
+      "control": "A.5.17 Authentication information",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP Top 10",
+      "control": "A05:2021 Security Misconfiguration",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "SOC 2",
+      "control": "CC7.1 Configuration monitoring",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "ISO 27001",
+      "control": "A.8.9 Configuration management",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP Top 10",
+      "control": "A06:2021 Vulnerable & Outdated Components",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "SOC 2",
+      "control": "CC8.1 Change management",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "ISO 27001",
+      "control": "A.8.28 Secure coding",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP Top 10",
+      "control": "A03:2021 Injection",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP Top 10",
+      "control": "A08:2021 Software & Data Integrity Failures",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "PCI DSS",
+      "control": "6.2 Bespoke software security",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "ISO 27001",
+      "control": "A.8.5 Secure authentication",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM10:2025 Unbounded Consumption",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "SOC 2",
+      "control": "A1.1 Capacity",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP Top 10",
+      "control": "A04:2021 Insecure Design",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP Top 10",
+      "control": "A09:2021 Security Logging & Monitoring Failures",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "ISO 27001",
+      "control": "A.8.16 Monitoring activities",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "ISO 27001",
+      "control": "A.8.32 Change management",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    }
+  ],
+  "coverage": {
+    "files_scanned": 144,
+    "git_tracked_only": true,
+    "layers_run": [
+      "L1"
+    ],
+    "not_covered": [
+      "Deployed behaviour: BaaS rules / RLS as actually deployed (L3 cross-tenant canary probes)",
+      "Client-side-only enforcement, S2 (L3 client-bypass calls)",
+      "Webhook replay/tamper and auth-flow tests (L3)",
+      "Business-logic hypotheses and architecture reconstruction (L2)",
+      "Secrets in served JS bundles and mobile binaries",
+      "Full git history secret scan (only .env-style files in history are checked)",
+      "GitHub branch/environment protection and live cloud IAM (needs read-only API access)",
+      "Hosting-provider token policies, unless exported and passed with --posture (Cloudflare today)"
+    ],
+    "posture_sources": []
+  },
+  "strengths": [
+    "Agent prevention rules exist (CLAUDE.md) and include security/mandatory rules.",
+    "Stripe webhook signatures are verified somewhere in the codebase.",
+    "Server-side Firebase ID-token verification is in place.",
+    "Dependabot is configured."
+  ],
+  "architecture": null,
+  "retest": null
+}

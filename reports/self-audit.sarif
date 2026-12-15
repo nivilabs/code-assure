@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "code-assure",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/nivilabs/code-assure",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "grade": "A",
+        "score": 100
+      }
+    }
+  ]
+}
