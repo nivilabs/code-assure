@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "code-assure"
-version = "0.1.0"
+version = "0.2.0"
 description = "Proof-gated security and architecture assurance for AI-built software: deterministic scanner, grade, reports."
 requires-python = ">=3.10"
 dependencies = []  # stdlib only on purpose: the scanner must not itself be a supply-chain risk (S5)

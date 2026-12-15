@@ -1,3 +1,3 @@
 """code-assure L1 engine: deterministic assurance scan for AI-built software."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
