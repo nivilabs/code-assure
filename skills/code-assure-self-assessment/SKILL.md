@@ -23,6 +23,7 @@ You run the deterministic `code-assure` scanner and explain its result. The scan
    - **"Verify next":** findings with a `proposed_severity` of critical/high. They are capped at Medium because they're unproven; say what would prove or disprove each.
    - The top root causes (`root_causes`): fixing one usually closes many findings.
    - Dependencies: `coverage.dependencies` says how many were inventoried and whether vulnerabilities were checked. A known vulnerability is LIKELY (installed, reachability unproven). Problems *inside* someone else's package go to its maintainers privately, never as a public issue.
+   - If an **Agentic AI** focus score is present, the product contains AI agents: explain its AG findings in terms of what a manipulated input could make the agent do.
    - Focus scores (`subscores`), e.g. **Pipeline**: how hard it is to get malicious code to production through CI/CD. Mention any pipeline finding with severity High, since CI holds deploy credentials.
    - The fastest path to a B (`verdict.path_to_b`), with effort.
 6. **Offer next steps:** fix specific findings as reviewable PRs (the `code-assure-fix-findings` skill), open the report in the web viewer (any code-assure deployment: "Open a report file"; it stays in the browser), or map to a compliance framework (`code-assure-compliance`).

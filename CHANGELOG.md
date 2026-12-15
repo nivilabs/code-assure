@@ -7,6 +7,8 @@
 - **Focus scores** (`subscores[]` in the report, "Focus scores" card in the app): **Pipeline** and **Supply chain**.
 - **Dependency audit** (`deps.py`), tiers 1–2: inventory from npm/PyPI/Poetry/uv/pub/Go lockfiles and manifests, GitHub Actions and Docker base images; offline checks for look-alike names (typosquat/slopsquat, npm scopes), install scripts and copyleft/source-available licences. With `--online`: known vulnerabilities from OSV.dev (LIKELY: installed, reachability unproven; the fix names the lowest version that fixes every advisory), names missing from the public registry (dependency confusion), and an in-memory source scan of the riskiest packages (install-script red flags, obfuscated eval, embedded secrets). Downloads only from the official registries. Summary in `coverage.dependencies`; the action gains an `online` input.
 
+- **Agentic-AI Assure Score** (`agentic.py`): controls AG1–AG11 for repositories that contain agents (LLM SDK + tools, or MCP configs): shell/SQL tools, consequential tools without approval, the untrusted-input + private-data + outbound "lethal trifecta", unsandboxed code execution and eval of model output, unpinned or plain-HTTP MCP servers and literal secrets in MCP config, unfiltered vector search in multi-tenant apps, unbounded delegation and agent loops, missing tool-call audit trail, model output rendered as HTML or put into SQL, credentials in prompts. Mapped to the OWASP Top 10 for LLM Applications 2025; new root cause **AG**; shown as the **Agentic AI** focus score.
+
 ### Fixed
 - Dockerfile variants (`Dockerfile.prod`, `app.dockerfile`) and `key.properties` are read as text.
 

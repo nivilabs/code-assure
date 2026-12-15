@@ -27,6 +27,9 @@ ROOT_CAUSES = {
            "Expensive operations (AI calls, sign-ups, uploads) have no per-user limits: one user can run up the bill or the abuse."),
     "A9": ("Delivery pipeline and agents hold production authority",
            "Changes, including agent-authored ones, reach production without a human gate, and CI/agents hold broad credentials."),
+    "AG": ("Agents act with more authority than their inputs justify",
+           "AI agents hold tools, data and credentials beyond what each task needs, without approval, limits or a trail, "
+           "so one manipulated input can make them act."),
     "G2": ("No supply-chain control",
            "Dependency versions float and there is no bill of materials, so builds can silently change underneath you."),
     "G3": ("Secrets are not managed",
@@ -36,6 +39,7 @@ ROOT_CAUSES = {
 DEFAULT_BY_CLASS = {
     "S1": "A1", "S2": "A1", "S3": "G3", "S4": "A4", "S5": "G2", "S6": "A3",
     "S7": "A1", "S8": "A1", "S9": "A6", "S10": "A6", "A4": "A4", "A9": "A9",
+    **{f"AG{i}": "AG" for i in range(1, 12)},
 }
 
 

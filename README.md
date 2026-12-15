@@ -9,6 +9,7 @@ Software written by LLMs and coding agents fails in recognisable ways: secrets i
 * for every finding: evidence (secrets redacted), impact, fix, a **prompt for your coding agent**, and a regression test,
 * governance gaps, a 30/60/90-day roadmap, and a compliance mapping (OWASP, SOC 2, ISO 27001, PCI DSS, OWASP LLM),
 * hosting posture: Cloudflare/Terraform IAM, deploy tokens, security headers,
+* an **Agentic AI** score for products that contain AI agents (tool privileges, human approval, prompt-injection exposure, sandboxing, MCP server trust, budgets, audit trail),
 * CI/CD pipeline strength, and a **dependency audit** (look-alike names, install scripts, licences; with `--online`, known vulnerabilities from OSV.dev and a source scan of the riskiest packages).
 
 ## The rule we never break

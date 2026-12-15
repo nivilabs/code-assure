@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import __version__
 from . import hosting  # noqa: F401  (registers the hosting_config rule)
-from . import deps, pipeline  # noqa: F401  (pipeline registers the pipeline_strength rule)
+from . import agentic, deps, pipeline  # noqa: F401  (agentic/pipeline register their rules)
 from .gaps import check_gaps
 from .grade import compliance, grade, path_to, roadmap, subscore, verdict
 from .model import Report
@@ -93,6 +93,13 @@ def assess(path: str, name: str | None = None, posture: list[str] | None = None,
                  "The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, "
                  "licences, updates" + ("" if online else " (offline: vulnerability lookup not run)") + ".",
                  findings, (), bool(inv.deps), prefixes=("S5.",))]
+    det = agentic.detect(repo)
+    if det["applicable"]:
+        rep.subscores.append(subscore(
+            "agentic", "Agentic AI",
+            "How safely the product's AI agents are built (AG1-AG11): least-privilege tools, human approval, "
+            "untrusted input, sandboxed code, MCP trust, memory isolation, delegation, budgets, audit trail, "
+            "output handling, secrets.", findings, (), True, prefixes=agentic.AGENTIC_PREFIX))
     rep.coverage = {"files_scanned": len(repo.files), "git_tracked_only": repo.is_git,
                     "layers_run": ["L1"], "not_covered": NOT_COVERED_BY_L1,
                     "posture_sources": [Path(p).name for p in posture or []],

@@ -468,6 +468,42 @@
    "control": "A.8.5 Secure authentication",
    "status": "no_l1_findings",
    "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM06:2025 Excessive Agency",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM01:2025 Prompt Injection",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM05:2025 Improper Output Handling",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM03:2025 Supply Chain",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM08:2025 Vector and Embedding Weaknesses",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM02:2025 Sensitive Information Disclosure",
+   "status": "no_l1_findings",
+   "finding_ids": []
   }
  ],
  "coverage": {
@@ -525,6 +561,15 @@
    "finding_ids": [
     "NA-S5-d9cec804"
    ]
+  },
+  {
+   "id": "agentic",
+   "title": "Agentic AI",
+   "explanation": "How safely the product's AI agents are built (AG1-AG11): least-privilege tools, human approval, untrusted input, sandboxed code, MCP trust, memory isolation, delegation, budgets, audit trail, output handling, secrets.",
+   "applicable": true,
+   "score": 100,
+   "grade": "A",
+   "finding_ids": []
   }
  ],
  "architecture": {
@@ -618,6 +663,7 @@
   "grade": "B",
   "fixed": [
    "NA-A9-f3322c27",
+   "NA-AG2-f9c1eb94",
    "NA-S1-daf3ed4c",
    "NA-S2-98bc654c",
    "NA-S3-685c38f3",

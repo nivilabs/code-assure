@@ -42,6 +42,7 @@ A report can also carry **focus scores** for one area:
 
 * **Pipeline:** how hard it is to get malicious code to production through CI/CD (script injection, dangerous triggers, token scope, action pinning, long-lived cloud keys, deploy gates, release provenance, signing material).
 * **Supply chain:** the code you depend on (known vulnerabilities, look-alike names, install scripts, pinning, licences, updates).
+* **Agentic AI:** how safely the product's AI agents are built (controls AG1–AG11 in [TAXONOMY.md](TAXONOMY.md)). Shown only when the repository contains agents. A proven Critical or High agentic finding caps the main grade like any other.
 
 A known vulnerability in an installed version is LIKELY, not PROVEN: the version is proven present, but whether your app reaches the vulnerable code isn't, so it is capped at Medium until proven. The formula is the same, applied only to that area's findings and without governance gaps, and the same caps apply. A focus score **explains** part of the grade; it is not added to it, because those findings already count once in the main score. It is "not applicable" when the area doesn't exist (no CI workflows).
 

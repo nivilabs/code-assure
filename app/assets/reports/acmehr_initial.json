@@ -62,7 +62,7 @@
  "counts": {
   "critical": 3,
   "high": 2,
-  "medium": 6,
+  "medium": 7,
   "low": 1,
   "info": 0
  },
@@ -166,6 +166,19 @@
    "proven_count": 1,
    "related_gaps": [],
    "effort_days": 0.2
+  },
+  {
+   "id": "AG",
+   "title": "Agents act with more authority than their inputs justify",
+   "explanation": "AI agents hold tools, data and credentials beyond what each task needs, without approval, limits or a trail, so one manipulated input can make them act.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-AG2-f9c1eb94"
+   ],
+   "finding_count": 1,
+   "proven_count": 0,
+   "related_gaps": [],
+   "effort_days": 1
   }
  ],
  "findings": [
@@ -329,6 +342,29 @@
    "proposed_severity": null,
    "id": "NA-A9-fee7cb14",
    "class": "A9"
+  },
+  {
+   "rule": "AG2.no_approval",
+   "title": "HR assistant can send_email, delete_employee with no approval step",
+   "severity": "medium",
+   "proof": "likely",
+   "location": {
+    "file": "supabase/functions/assistant/tools.ts",
+    "line": 12,
+    "endpoint": null
+   },
+   "evidence": "Consequential tools: send_email, delete_employee; no approval/interrupt mechanism found.",
+   "impact": "A prompt-injected CV or email can make the assistant email staff or delete records on its own.",
+   "fix": "Require a human confirmation before consequential tools execute.",
+   "agent_prompt": "Add an approval step in front of send_email and delete_employee in supabase/functions/assistant/tools.ts: return a pending action the HR admin must confirm.",
+   "regression_test": "Test: calling delete_employee without approval does nothing and returns 'approval required'.",
+   "cwe": "CWE-862",
+   "owasp": "LLM06:2025",
+   "effort_days": 1,
+   "root_cause": "AG",
+   "proposed_severity": null,
+   "id": "NA-AG2-f9c1eb94",
+   "class": "AG2"
   },
   {
    "rule": "S5.dep_known_vuln",
@@ -509,6 +545,7 @@
    "NA-S5-d9cec804 — No lockfile; 3 dependencies on 'latest' (~0.25d)"
   ],
   "60": [
+   "NA-AG2-f9c1eb94 — HR assistant can send_email, delete_employee with no approval step (~1d)",
    "NA-S5-ae5c7587 — pdfjs-dist 2.16.105 has 1 known vulnerability (~0.5d)",
    "NA-S9-886883f2 — Unlimited paid AI calls per user (HR policy assistant) (~1d)",
    "NA-S9-865910aa — Uploaded policy documents can steer the HR assistant (~0.5d)"
@@ -563,6 +600,14 @@
    "finding_ids": [
     "NA-A9-f3322c27",
     "NA-A9-fee7cb14"
+   ]
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM06:2025 Excessive Agency",
+   "status": "gap",
+   "finding_ids": [
+    "NA-AG2-f9c1eb94"
    ]
   },
   {
@@ -694,6 +739,36 @@
    "control": "A.8.5 Secure authentication",
    "status": "no_l1_findings",
    "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM01:2025 Prompt Injection",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM05:2025 Improper Output Handling",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM03:2025 Supply Chain",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM08:2025 Vector and Embedding Weaknesses",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM02:2025 Sensitive Information Disclosure",
+   "status": "no_l1_findings",
+   "finding_ids": []
   }
  ],
  "coverage": {
@@ -752,6 +827,17 @@
    "finding_ids": [
     "NA-S5-ae5c7587",
     "NA-S5-d9cec804"
+   ]
+  },
+  {
+   "id": "agentic",
+   "title": "Agentic AI",
+   "explanation": "How safely the product's AI agents are built (AG1-AG11): least-privilege tools, human approval, untrusted input, sandboxed code, MCP trust, memory isolation, delegation, budgets, audit trail, output handling, secrets.",
+   "applicable": true,
+   "score": 98,
+   "grade": "A",
+   "finding_ids": [
+    "NA-AG2-f9c1eb94"
    ]
   }
  ],
