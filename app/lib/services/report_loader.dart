@@ -30,11 +30,11 @@ class ReportLoader {
   /// Bundled sample reports load as `assets/...` when this package is the app,
   /// and as `packages/code_assure_app/assets/...` when it is a dependency.
   static Future<String> _asset(String path) async {
-    try {
-      return await rootBundle.loadString('packages/code_assure_app/$path');
-    } catch (_) {
-      return rootBundle.loadString(path);
-    }
+    final pkg = 'packages/code_assure_app/$path';
+    final listed = (await AssetManifest.loadFromAssetBundle(rootBundle))
+        .listAssets()
+        .contains(pkg);
+    return rootBundle.loadString(listed ? pkg : path);
   }
 
   static Future<AssureReport> demo(String key) async {

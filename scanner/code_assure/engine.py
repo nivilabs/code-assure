@@ -12,8 +12,9 @@ from pathlib import Path
 
 from . import __version__
 from . import hosting  # noqa: F401  (registers the hosting_config rule)
+from . import pipeline  # noqa: F401  (registers the pipeline_strength rule)
 from .gaps import check_gaps
-from .grade import compliance, grade, path_to, roadmap, verdict
+from .grade import compliance, grade, path_to, roadmap, subscore, verdict
 from .model import Report
 from .repo import Repo
 from .rootcause import ROOT_CAUSES, assign, cluster
@@ -27,7 +28,8 @@ NOT_COVERED_BY_L1 = [
     "Business-logic hypotheses and architecture reconstruction (L2)",
     "Secrets in served JS bundles and mobile binaries",
     "Full git history secret scan (only .env-style files in history are checked)",
-    "GitHub branch/environment protection and live cloud IAM (needs read-only API access)",
+    "GitHub branch protection, environment reviewers, runner registration and cache scopes (need read-only API access)",
+    "Live cloud IAM (needs an export or read-only API access)",
     "Hosting-provider token policies, unless exported and passed with --posture (Cloudflare today)",
 ]
 
@@ -66,6 +68,12 @@ def assess(path: str, name: str | None = None, posture: list[str] | None = None)
     rep.verdict["path_to_b"] = path_to("B", findings, gaps)
     rep.roadmap = roadmap(findings, gaps)
     rep.compliance = compliance(findings)
+    has_ci = any(".github/workflows/" in f for f in repo.files)
+    rep.subscores = [subscore(
+        "pipeline", "Pipeline",
+        "How hard it is to get malicious code to production through CI/CD: injection, triggers, token scope, "
+        "pinning, cloud keys, deploy gates, release provenance.",
+        findings, pipeline.PIPELINE_RULES, has_ci)]
     rep.coverage = {"files_scanned": len(repo.files), "git_tracked_only": repo.is_git,
                     "layers_run": ["L1"], "not_covered": NOT_COVERED_BY_L1,
                     "posture_sources": [Path(p).name for p in posture or []]}

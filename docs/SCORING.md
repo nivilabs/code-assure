@@ -36,4 +36,8 @@ Every app starts at **100** and loses points for what the assessment finds. The 
 
 A repo with no findings at all can still score 84 (B) if eight governance controls are missing: the score measures process as well as code.
 
+## 5. Focus scores
+
+A report can also carry **focus scores** for one area, starting with **Pipeline**: how hard it is to get malicious code to production through CI/CD (script injection, dangerous triggers, token scope, action pinning, long-lived cloud keys, deploy gates, release provenance, signing material). The formula is the same, applied only to that area's findings and without governance gaps, and the same caps apply. A focus score **explains** part of the grade; it is not added to it, because those findings already count once in the main score. It is "not applicable" when the area doesn't exist (no CI workflows).
+
 The numbers live in `scanner/code_assure/grade.py`. The web app's explainer is tested against that file, so the two can't drift apart. Weights are v0 and will be calibrated with real-world reports.

@@ -420,6 +420,17 @@
   ]
  },
  "strengths": [],
+ "subscores": [
+  {
+   "id": "pipeline",
+   "title": "Pipeline",
+   "explanation": "How hard it is to get malicious code to production through CI/CD: injection, triggers, token scope, pinning, cloud keys, deploy gates, release provenance.",
+   "applicable": true,
+   "score": 100,
+   "grade": "A",
+   "finding_ids": []
+  }
+ ],
  "architecture": null,
  "retest": null
 }

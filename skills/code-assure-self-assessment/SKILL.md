@@ -21,6 +21,7 @@ You run the deterministic `code-assure` scanner and explain its result. The scan
    - **Proven Critical/High first.** These block shipping.
    - **"Verify next":** findings with a `proposed_severity` of critical/high. They are capped at Medium because they're unproven; say what would prove or disprove each.
    - The top root causes (`root_causes`): fixing one usually closes many findings.
+   - Focus scores (`subscores`), e.g. **Pipeline**: how hard it is to get malicious code to production through CI/CD. Mention any pipeline finding with severity High, since CI holds deploy credentials.
    - The fastest path to a B (`verdict.path_to_b`), with effort.
 5. **Offer next steps:** fix specific findings as reviewable PRs (the `code-assure-fix-findings` skill), open the report in the web viewer (any code-assure deployment: "Open a report file"; it stays in the browser), or map to a compliance framework (`code-assure-compliance`).
 

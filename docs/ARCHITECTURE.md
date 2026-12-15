@@ -44,6 +44,7 @@ The JSON report is the contract between the scanner, the web app, SARIF and agen
 | `compliance[]` | object | `framework`, `control`, `status` (`gap` / `no_l1_findings`, never "pass"), `finding_ids[]` |
 | `coverage` | object | `files_scanned`, `git_tracked_only`, `layers_run[]`, `not_covered[]` (what was **not** checked, stated explicitly), `posture_sources[]` |
 | `strengths[]` | strings | what's working well |
+| `subscores[]` | object | focus scores over one area: `id` (e.g. `pipeline`), `title`, `explanation`, `applicable`, `score`/`grade` (null when not applicable), `finding_ids[]`. Same formula as the main score over that area's findings, without gaps; they explain the grade and are not added to it. Since v0.2 |
 | `architecture` | object \| null | L2 output: `summary`, `components[]`, `flows[]`, `target_state[]` |
 | `retest` | object \| null | `previous_grade`, `fixed[]`, `still_open[]`, `new[]`, `regressed[]` |
 

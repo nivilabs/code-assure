@@ -14,9 +14,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from code_assure.engine import diff  # noqa: E402
-from code_assure.grade import compliance, grade, path_to, roadmap, verdict  # noqa: E402
+from code_assure.grade import compliance, grade, path_to, roadmap, subscore, verdict  # noqa: E402
 from code_assure.model import Finding, Gap, Location, Report  # noqa: E402
 from code_assure.rootcause import ROOT_CAUSES, assign, cluster  # noqa: E402
+from code_assure.pipeline import PIPELINE_RULES  # noqa: E402
 from code_assure.verifier import verify  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "app" / "assets" / "reports"
@@ -104,6 +105,12 @@ def findings(fixed: bool) -> list[Finding]:
           "Turn off auto-publish for production; deploy through a reviewed PR.",
           "Document a release checklist and require a reviewed PR for any change touching supabase/migrations, functions/stripe-webhook or auth.",
           "Repo setting: production deploy requires approval.", "CWE-284", "A08:2021", 0.25),
+        *([] if fixed else [F("A9.script_injection", "A9", "Issue titles expanded into a CI shell script", "high", "proven",
+          ".github/workflows/triage.yml", 18, "`${{ github.event.issue.title }}` inside `run:`; triggered by issues (opened).",
+          "Anyone can open an issue whose title is a shell command and have CI run it with the workflow's write token.",
+          "Pass the title through an env var and quote it in the script.",
+          "In .github/workflows/triage.yml, move `${{ github.event.issue.title }}` into `env: TITLE` and use \"$TITLE\" in the script.",
+          "Workflow lint (zizmor) fails on template injection.", "CWE-78", "A08:2021", 0.1)]),
         F("S10.no_rate_limit", "S10", "Sign-up and invite endpoints have no rate limit", "low", "proven",
           "supabase/functions/invite/index.ts", 1, "200 invites sent in 30 s from one account within the agreed budget.",
           "Invite spam from your domain hurts email deliverability.", "Rate-limit per user and per org.",
@@ -178,6 +185,9 @@ def build(fixed: bool) -> dict:
     r.compliance = compliance(fs)
     r.coverage = {"files_scanned": 412, "git_tracked_only": True, "layers_run": ["L1", "L2", "L3"],
                   "not_covered": ["Mobile app (none in scope)", "Infrastructure / network pen-test (out of scope, docs/TAXONOMY.md)"]}
+    r.subscores = [subscore("pipeline", "Pipeline", "How hard it is to get malicious code to production through CI/CD: "
+                            "injection, triggers, token scope, pinning, cloud keys, deploy gates, release provenance.",
+                            fs, PIPELINE_RULES, True)]
     r.architecture = ARCH
     return r.to_json()
 
@@ -211,6 +221,9 @@ def small_app(name: str, stack: list[str], commit: str, fs: list[Finding], prese
     r.compliance = compliance(fs)
     r.coverage = {"files_scanned": files, "git_tracked_only": True, "layers_run": ["L1"],
                   "not_covered": ["L2 reasoning and L3 dynamic probes not run (L1 self-scan)."]}
+    r.subscores = [subscore("pipeline", "Pipeline", "How hard it is to get malicious code to production through CI/CD: "
+                            "injection, triggers, token scope, pinning, cloud keys, deploy gates, release provenance.",
+                            fs, PIPELINE_RULES, True)]
     return r.to_json()
 
 
@@ -251,10 +264,10 @@ def portfolio() -> dict[str, dict]:
            "Show the error and retry.", 0.25, "CWE-390", "A09:2021"),
     ], {"G3"}, 264)
     shoplite = small_app("ShopLite Storefront", ["Next.js", "Stripe", "Vercel"], "5d0e8b1", [
-        _l("A9.actions_unpinned", "A9", "Third-party GitHub Actions not pinned to a commit SHA", "low", "proven",
+        _l("S5.actions_unpinned", "S5", "Third-party GitHub Actions not pinned to a commit SHA", "low", "proven",
            ".github/workflows/ci.yml", 14, "uses: some-org/setup-thing@v3", "A compromised action tag runs in CI.",
            "Pin each third-party action to a full commit SHA.", 0.25, "CWE-829", "A08:2021"),
-        _l("A9.no_permissions", "A9", "Workflow has no permissions block", "low", "proven", ".github/workflows/ci.yml", 1,
+        _l("A9.workflow_permissions", "A9", "Workflow has no permissions block", "low", "proven", ".github/workflows/ci.yml", 1,
            "No `permissions:` key; the token gets default write scopes.", "A compromised step can push code.",
            "Add `permissions: contents: read`.", 0.1, "CWE-250", "A05:2021"),
     ], {"G1", "G3", "G4", "G5", "A7", "A8"}, 141)
