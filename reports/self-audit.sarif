@@ -6,12 +6,64 @@
       "tool": {
         "driver": {
           "name": "code-assure",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "informationUri": "https://github.com/nivilabs/code-assure",
-          "rules": []
+          "rules": [
+            {
+              "id": "S6.raw_html",
+              "name": "S6_raw_html",
+              "shortDescription": {
+                "text": "Raw HTML rendering in agentic.py"
+              },
+              "fullDescription": {
+                "text": "If any part of the value comes from a request, an attacker controls the query/command/markup."
+              },
+              "help": {
+                "text": "Render text, or sanitise with a vetted sanitizer (DOMPurify) at the sink.",
+                "markdown": "**Fix:** Render text, or sanitise with a vetted sanitizer (DOMPurify) at the sink.\n\n**Agent prompt:**\n\n```\nReview scanner/code_assure/agentic.py lines 57: Render text, or sanitise with a vetted sanitizer (DOMPurify) at the sink. Then add a test that passes a hostile value and asserts it is treated as data.\n```"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "S6",
+                  "CWE-79"
+                ],
+                "security-severity": "2.0"
+              }
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "S6.raw_html",
+          "level": "note",
+          "message": {
+            "text": "Raw HTML rendering in agentic.py [LOW, hypothesis]. Line(s) 57. Reachability from user input not yet proven (L3)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scanner/code_assure/agentic.py"
+                },
+                "region": {
+                  "startLine": 57
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "codeAssureFindingId": "NA-S6-d07960b8"
+          },
+          "properties": {
+            "finding_id": "NA-S6-d07960b8",
+            "proof": "hypothesis",
+            "root_cause": "A3",
+            "proposed_severity": null
+          }
+        }
+      ],
       "properties": {
         "grade": "A",
         "score": 100

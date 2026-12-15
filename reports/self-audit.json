@@ -3,7 +3,7 @@
   "app": {
     "name": "code-assure",
     "target": "repo:code-assure",
-    "commit": "11dfacc",
+    "commit": "2c97e5c",
     "stack": [
       "Flutter",
       "Python",
@@ -11,14 +11,14 @@
       "Cloudflare Workers"
     ]
   },
-  "assessed_at": "2026-12-15T19:40:38+00:00",
+  "assessed_at": "2026-12-15T23:06:16+00:00",
   "engine": {
     "name": "code-assure",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "layers": [
       "L1"
     ],
-    "rules": 14,
+    "rules": 16,
     "analyzer_errors": []
   },
   "grade": "A",
@@ -39,11 +39,49 @@
     "critical": 0,
     "high": 0,
     "medium": 0,
-    "low": 0,
+    "low": 1,
     "info": 0
   },
-  "root_causes": [],
-  "findings": [],
+  "root_causes": [
+    {
+      "id": "A3",
+      "title": "Logic duplicated instead of centralised",
+      "explanation": "Validation and error handling are re-implemented per file, so a fix lands in some places and not others.",
+      "worst_severity": "low",
+      "finding_ids": [
+        "NA-S6-d07960b8"
+      ],
+      "finding_count": 1,
+      "proven_count": 0,
+      "related_gaps": [],
+      "effort_days": 0.5
+    }
+  ],
+  "findings": [
+    {
+      "rule": "S6.raw_html",
+      "title": "Raw HTML rendering in agentic.py",
+      "severity": "low",
+      "proof": "hypothesis",
+      "location": {
+        "file": "scanner/code_assure/agentic.py",
+        "line": 57,
+        "endpoint": null
+      },
+      "evidence": "Line(s) 57. Reachability from user input not yet proven (L3).",
+      "impact": "If any part of the value comes from a request, an attacker controls the query/command/markup.",
+      "fix": "Render text, or sanitise with a vetted sanitizer (DOMPurify) at the sink.",
+      "agent_prompt": "Review scanner/code_assure/agentic.py lines 57: Render text, or sanitise with a vetted sanitizer (DOMPurify) at the sink. Then add a test that passes a hostile value and asserts it is treated as data.",
+      "regression_test": "Unit test with a hostile payload (e.g. `' OR 1=1 --`, `; id`, `<img onerror>`) asserting no effect.",
+      "cwe": "CWE-79",
+      "owasp": "A03:2021",
+      "effort_days": 0.5,
+      "root_cause": "A3",
+      "proposed_severity": null,
+      "id": "NA-S6-d07960b8",
+      "class": "S6"
+    }
+  ],
   "gaps": [
     {
       "id": "G1",
@@ -63,7 +101,7 @@
       "id": "G2b",
       "title": "AI provenance (which changes were agent-written)",
       "present": true,
-      "evidence": "1 of the last 1 commits carry an AI Co-Authored-By trailer.",
+      "evidence": "7 of the last 17 commits carry an AI Co-Authored-By trailer.",
       "why_it_matters": "Auditors and acquirers ask which code an agent wrote and who reviewed it."
     },
     {
@@ -98,16 +136,34 @@
       "id": "A8",
       "title": "Security behaviour covered by tests",
       "present": true,
-      "evidence": "4 test file(s), 1 touching auth/permissions/tenancy.",
+      "evidence": "7 test file(s), 1 touching auth/permissions/tenancy.",
       "why_it_matters": "Generated tests that mock everything give coverage without testing any security behaviour."
     }
   ],
   "roadmap": {
     "30": [],
     "60": [],
-    "90": []
+    "90": [
+      "NA-S6-d07960b8 — Raw HTML rendering in agentic.py (~0.5d)"
+    ]
   },
   "compliance": [
+    {
+      "framework": "ISO 27001",
+      "control": "A.8.28 Secure coding",
+      "status": "gap",
+      "finding_ids": [
+        "NA-S6-d07960b8"
+      ]
+    },
+    {
+      "framework": "OWASP Top 10",
+      "control": "A03:2021 Injection",
+      "status": "gap",
+      "finding_ids": [
+        "NA-S6-d07960b8"
+      ]
+    },
     {
       "framework": "OWASP Top 10",
       "control": "A01:2021 Broken Access Control",
@@ -169,18 +225,6 @@
       "finding_ids": []
     },
     {
-      "framework": "ISO 27001",
-      "control": "A.8.28 Secure coding",
-      "status": "no_l1_findings",
-      "finding_ids": []
-    },
-    {
-      "framework": "OWASP Top 10",
-      "control": "A03:2021 Injection",
-      "status": "no_l1_findings",
-      "finding_ids": []
-    },
-    {
       "framework": "OWASP Top 10",
       "control": "A08:2021 Software & Data Integrity Failures",
       "status": "no_l1_findings",
@@ -233,10 +277,46 @@
       "control": "A.8.32 Change management",
       "status": "no_l1_findings",
       "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM06:2025 Excessive Agency",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM01:2025 Prompt Injection",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM05:2025 Improper Output Handling",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM03:2025 Supply Chain",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM08:2025 Vector and Embedding Weaknesses",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM02:2025 Sensitive Information Disclosure",
+      "status": "no_l1_findings",
+      "finding_ids": []
     }
   ],
   "coverage": {
-    "files_scanned": 144,
+    "files_scanned": 155,
     "git_tracked_only": true,
     "layers_run": [
       "L1"
@@ -248,16 +328,49 @@
       "Business-logic hypotheses and architecture reconstruction (L2)",
       "Secrets in served JS bundles and mobile binaries",
       "Full git history secret scan (only .env-style files in history are checked)",
-      "GitHub branch/environment protection and live cloud IAM (needs read-only API access)",
-      "Hosting-provider token policies, unless exported and passed with --posture (Cloudflare today)"
+      "GitHub branch protection, environment reviewers, runner registration and cache scopes (need read-only API access)",
+      "Live cloud IAM (needs an export or read-only API access)",
+      "Hosting-provider token policies, unless exported and passed with --posture (Cloudflare today)",
+      "Known vulnerabilities and registry checks for dependencies (run with --online)"
     ],
-    "posture_sources": []
+    "posture_sources": [],
+    "dependencies": {
+      "total": 3,
+      "direct": 3,
+      "by_ecosystem": {
+        "GitHub Actions": 3
+      },
+      "lockfiles": [],
+      "online": false,
+      "vulnerability_checked": 0,
+      "source_scanned": []
+    }
   },
   "strengths": [
     "Agent prevention rules exist (CLAUDE.md) and include security/mandatory rules.",
     "Stripe webhook signatures are verified somewhere in the codebase.",
     "Server-side Firebase ID-token verification is in place.",
     "Dependabot is configured."
+  ],
+  "subscores": [
+    {
+      "id": "pipeline",
+      "title": "Pipeline",
+      "explanation": "How hard it is to get malicious code to production through CI/CD: injection, triggers, token scope, pinning, cloud keys, deploy gates, release provenance.",
+      "applicable": true,
+      "score": 100,
+      "grade": "A",
+      "finding_ids": []
+    },
+    {
+      "id": "supply_chain",
+      "title": "Supply chain",
+      "explanation": "The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, licences, updates (offline: vulnerability lookup not run).",
+      "applicable": true,
+      "score": 100,
+      "grade": "A",
+      "finding_ids": []
+    }
   ],
   "architecture": null,
   "retest": null
