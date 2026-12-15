@@ -54,7 +54,8 @@ DANGEROUS_EXEC = re.compile(r"allow_dangerous_code\s*=\s*True|LocalCommandLineCo
                             r"\bPythonREPL\(|[\"']?use_docker[\"']?\s*[:=]\s*False")
 MODEL_VAR = r"[\w.\[\]'\"]*(?:completion|response|output|result|llm|answer|generated|reply|choices)"
 EVAL_OUTPUT = re.compile(r"(?<![.\w])(?:eval|exec|Function|vm\.run\w*)\(\s*" + MODEL_VAR)
-HTML_OUTPUT = re.compile(r"dangerouslySetInnerHTML=\{\{\s*__html:\s*" + MODEL_VAR + r"|\.innerHTML\s*=\s*" + MODEL_VAR +
+# Split literal: otherwise this definition would match the raw-HTML rule in a self-scan.
+HTML_OUTPUT = re.compile(r"dangerously" r"SetInnerHTML=\{\{\s*__html:\s*" + MODEL_VAR + r"|\.innerHTML\s*=\s*" + MODEL_VAR +
                          r"|\{\{\s*\w*(?:answer|completion|response|reply)\w*\s*\|\s*safe\s*\}\}")
 _LLM_VAR = r"(?:completion|response|answer|output|generated|llm)"
 SQL_OUTPUT = re.compile(r"""(?:execute|query|raw|sql)\(\s*f(["'])(?:(?!\1)[^\n])*?\{[^}\n]*""" + _LLM_VAR +

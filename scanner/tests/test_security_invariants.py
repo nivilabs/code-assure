@@ -54,3 +54,12 @@ def test_proof_gate_caps_every_unproven_severe_finding():
     for f in verify(proposals):
         assert f.severity not in ("critical", "high"), f.rule
         assert f.proposed_severity in ("critical", "high")
+
+
+def test_rule_definitions_do_not_match_themselves():
+    """A self-scan of the engine's own source must be clean: rule patterns are not findings."""
+    from pathlib import Path
+    pkg = Path(__file__).resolve().parents[1] / "code_assure"
+    rep = assess(str(pkg))
+    assert [f"{f.rule} {f.location.file}:{f.location.line}" for f in rep.findings
+            if not f.rule.startswith(("S5.", "A9.", "AG9."))] == []
