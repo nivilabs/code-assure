@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import __version__
 from . import hosting  # noqa: F401  (registers the hosting_config rule)
-from . import pipeline  # noqa: F401  (registers the pipeline_strength rule)
+from . import deps, pipeline  # noqa: F401  (pipeline registers the pipeline_strength rule)
 from .gaps import check_gaps
 from .grade import compliance, grade, path_to, roadmap, subscore, verdict
 from .model import Report
@@ -34,10 +34,25 @@ NOT_COVERED_BY_L1 = [
 ]
 
 
-def assess(path: str, name: str | None = None, posture: list[str] | None = None) -> Report:
-    """``posture``: files the owner exported from their hosting providers (hosting.posture_findings)."""
+def assess(path: str, name: str | None = None, posture: list[str] | None = None,
+           online: bool = False, fetch: deps.Fetch | None = None) -> Report:
+    """``posture``: files the owner exported from their hosting providers (hosting.posture_findings).
+    ``online``: also query OSV.dev and the public registries (package names and versions only, never code)."""
     repo = Repo.open(path)
     raw, errors = [], []
+    inv = deps.inventory(repo)
+    raw.extend(deps.offline_findings(inv))
+    checked, scanned = 0, []
+    if online:
+        fetch = fetch or deps.http_fetch
+        try:
+            vulns, checked = deps.osv_findings(inv, fetch)
+            raw.extend(vulns)
+            raw.extend(deps.registry_findings(inv, fetch))
+            t2, scanned = deps.tier2_findings(inv, fetch, {f.fingerprint_basis for f in vulns})
+            raw.extend(t2)
+        except Exception:
+            errors.append(f"dependency audit (online): {traceback.format_exc(limit=1).strip().splitlines()[-1]}")
     for src in posture or []:
         try:
             with open(src, encoding="utf-8") as fh:
@@ -73,10 +88,18 @@ def assess(path: str, name: str | None = None, posture: list[str] | None = None)
         "pipeline", "Pipeline",
         "How hard it is to get malicious code to production through CI/CD: injection, triggers, token scope, "
         "pinning, cloud keys, deploy gates, release provenance.",
-        findings, pipeline.PIPELINE_RULES, has_ci)]
+        findings, pipeline.PIPELINE_RULES, has_ci),
+        subscore("supply_chain", "Supply chain",
+                 "The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, "
+                 "licences, updates" + ("" if online else " (offline: vulnerability lookup not run)") + ".",
+                 findings, (), bool(inv.deps), prefixes=("S5.",))]
     rep.coverage = {"files_scanned": len(repo.files), "git_tracked_only": repo.is_git,
                     "layers_run": ["L1"], "not_covered": NOT_COVERED_BY_L1,
-                    "posture_sources": [Path(p).name for p in posture or []]}
+                    "posture_sources": [Path(p).name for p in posture or []],
+                    "dependencies": deps.summary(inv, online, checked, scanned)}
+    if not online:
+        rep.coverage["not_covered"] = rep.coverage["not_covered"] + [
+            "Known vulnerabilities and registry checks for dependencies (run with --online)"]
     return rep
 
 

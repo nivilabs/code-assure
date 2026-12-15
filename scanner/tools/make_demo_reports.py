@@ -111,6 +111,12 @@ def findings(fixed: bool) -> list[Finding]:
           "Pass the title through an env var and quote it in the script.",
           "In .github/workflows/triage.yml, move `${{ github.event.issue.title }}` into `env: TITLE` and use \"$TITLE\" in the script.",
           "Workflow lint (zizmor) fails on template injection.", "CWE-78", "A08:2021", 0.1)]),
+        *([] if fixed else [F("S5.dep_known_vuln", "S5", "pdfjs-dist 2.16.105 has 1 known vulnerability", "high", "likely",
+          "package-lock.json", None, "GHSA-wgrm-67xf-hhpq (CVE-2024-4367): arbitrary JavaScript execution when opening a crafted PDF.",
+          "The vulnerable version is installed (proven); payslip PDFs uploaded by any tenant are rendered with it, so reaching it is likely.",
+          "Upgrade pdfjs-dist to 4.2.67 or later, which fixes all of them.",
+          "Upgrade pdfjs-dist from 2.16.105 to 4.2.67, regenerate the lockfile and run the tests; set isEvalSupported: false.",
+          "Dependency audit in CI (OSV) fails on pdfjs-dist 2.16.105.", "CWE-1395", "A06:2021", 0.5)]),
         F("S10.no_rate_limit", "S10", "Sign-up and invite endpoints have no rate limit", "low", "proven",
           "supabase/functions/invite/index.ts", 1, "200 invites sent in 30 s from one account within the agreed budget.",
           "Invite spam from your domain hurts email deliverability.", "Rate-limit per user and per org.",
@@ -184,10 +190,15 @@ def build(fixed: bool) -> dict:
     r.roadmap = roadmap(fs, gs)
     r.compliance = compliance(fs)
     r.coverage = {"files_scanned": 412, "git_tracked_only": True, "layers_run": ["L1", "L2", "L3"],
-                  "not_covered": ["Mobile app (none in scope)", "Infrastructure / network pen-test (out of scope, docs/TAXONOMY.md)"]}
+                  "not_covered": ["Mobile app (none in scope)", "Infrastructure / network pen-test (out of scope, docs/TAXONOMY.md)"],
+                  "dependencies": {"total": 684, "direct": 41, "by_ecosystem": {"npm": 671, "GitHub Actions": 9, "Docker": 4},
+                                   "lockfiles": ["package-lock.json"], "online": True, "vulnerability_checked": 680,
+                                   "source_scanned": []}}
     r.subscores = [subscore("pipeline", "Pipeline", "How hard it is to get malicious code to production through CI/CD: "
                             "injection, triggers, token scope, pinning, cloud keys, deploy gates, release provenance.",
-                            fs, PIPELINE_RULES, True)]
+                            fs, PIPELINE_RULES, True),
+                   subscore("supply_chain", "Supply chain", "The code you depend on: known vulnerabilities, look-alike "
+                            "names, install scripts, pinning, licences, updates.", fs, (), True, prefixes=("S5.",))]
     r.architecture = ARCH
     return r.to_json()
 
@@ -223,7 +234,9 @@ def small_app(name: str, stack: list[str], commit: str, fs: list[Finding], prese
                   "not_covered": ["L2 reasoning and L3 dynamic probes not run (L1 self-scan)."]}
     r.subscores = [subscore("pipeline", "Pipeline", "How hard it is to get malicious code to production through CI/CD: "
                             "injection, triggers, token scope, pinning, cloud keys, deploy gates, release provenance.",
-                            fs, PIPELINE_RULES, True)]
+                            fs, PIPELINE_RULES, True),
+                   subscore("supply_chain", "Supply chain", "The code you depend on: known vulnerabilities, look-alike "
+                            "names, install scripts, pinning, licences, updates.", fs, (), True, prefixes=("S5.",))]
     return r.to_json()
 
 

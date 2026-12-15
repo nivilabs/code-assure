@@ -119,7 +119,8 @@ def _skipped(rel: str) -> bool:
 def _texty(rel: str) -> bool:
     name = rel.rsplit("/", 1)[-1].lower()
     if name.startswith((".env", "dockerfile")) or name.endswith(".dockerfile") or name in {
-            "codeowners", "procfile", "_headers", "_redirects", "key.properties"}:
+            "codeowners", "procfile", "_headers", "_redirects", "key.properties",
+            "pubspec.lock", "poetry.lock", "uv.lock", "go.mod", "go.sum", "cargo.lock", "gemfile.lock"}:
         return True
     return Path(name).suffix in TEXT_EXT
 

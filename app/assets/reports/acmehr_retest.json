@@ -481,7 +481,22 @@
   "not_covered": [
    "Mobile app (none in scope)",
    "Infrastructure / network pen-test (out of scope, docs/TAXONOMY.md)"
-  ]
+  ],
+  "dependencies": {
+   "total": 684,
+   "direct": 41,
+   "by_ecosystem": {
+    "npm": 671,
+    "GitHub Actions": 9,
+    "Docker": 4
+   },
+   "lockfiles": [
+    "package-lock.json"
+   ],
+   "online": true,
+   "vulnerability_checked": 680,
+   "source_scanned": []
+  }
  },
  "strengths": [
   "Supabase secrets are used for edge-function configuration.",
@@ -498,6 +513,17 @@
    "grade": "A",
    "finding_ids": [
     "NA-A9-fee7cb14"
+   ]
+  },
+  {
+   "id": "supply_chain",
+   "title": "Supply chain",
+   "explanation": "The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, licences, updates.",
+   "applicable": true,
+   "score": 96,
+   "grade": "A",
+   "finding_ids": [
+    "NA-S5-d9cec804"
    ]
   }
  ],
@@ -595,6 +621,7 @@
    "NA-S1-daf3ed4c",
    "NA-S2-98bc654c",
    "NA-S3-685c38f3",
+   "NA-S5-ae5c7587",
    "NA-S7-34d2fc67"
   ],
   "still_open": [

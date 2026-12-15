@@ -429,6 +429,17 @@
    "score": 100,
    "grade": "A",
    "finding_ids": []
+  },
+  {
+   "id": "supply_chain",
+   "title": "Supply chain",
+   "explanation": "The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, licences, updates.",
+   "applicable": true,
+   "score": 96,
+   "grade": "A",
+   "finding_ids": [
+    "NA-S5-c05c57f7"
+   ]
   }
  ],
  "architecture": null,

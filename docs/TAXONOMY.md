@@ -56,7 +56,6 @@ Analyzers and AI agents may only *propose* a severity. `scanner/code_assure/veri
 ## Planned classes
 
 * **AG1–AG11: agentic-AI safety** (least-privilege tools, human approval for consequential actions, untrusted input reaching tool-using agents, sandboxed code execution, MCP server trust, memory isolation, inter-agent trust, budgets, audit trail, output handling, agent identity). These produce a separate Agentic-AI Assure Score.
-* **Dependency audit:** known vulnerabilities, health, typo/slop-squats and install scripts for every dependency; source scans of the riskiest.
 * **Domain packs:** payments & money handling first, then healthcare, children & education, privacy.
 
 See [ROADMAP.md](../ROADMAP.md).

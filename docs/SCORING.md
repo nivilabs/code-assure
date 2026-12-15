@@ -38,6 +38,11 @@ A repo with no findings at all can still score 84 (B) if eight governance contro
 
 ## 5. Focus scores
 
-A report can also carry **focus scores** for one area, starting with **Pipeline**: how hard it is to get malicious code to production through CI/CD (script injection, dangerous triggers, token scope, action pinning, long-lived cloud keys, deploy gates, release provenance, signing material). The formula is the same, applied only to that area's findings and without governance gaps, and the same caps apply. A focus score **explains** part of the grade; it is not added to it, because those findings already count once in the main score. It is "not applicable" when the area doesn't exist (no CI workflows).
+A report can also carry **focus scores** for one area:
+
+* **Pipeline:** how hard it is to get malicious code to production through CI/CD (script injection, dangerous triggers, token scope, action pinning, long-lived cloud keys, deploy gates, release provenance, signing material).
+* **Supply chain:** the code you depend on (known vulnerabilities, look-alike names, install scripts, pinning, licences, updates).
+
+A known vulnerability in an installed version is LIKELY, not PROVEN: the version is proven present, but whether your app reaches the vulnerable code isn't, so it is capped at Medium until proven. The formula is the same, applied only to that area's findings and without governance gaps, and the same caps apply. A focus score **explains** part of the grade; it is not added to it, because those findings already count once in the main score. It is "not applicable" when the area doesn't exist (no CI workflows).
 
 The numbers live in `scanner/code_assure/grade.py`. The web app's explainer is tested against that file, so the two can't drift apart. Weights are v0 and will be calibrated with real-world reports.

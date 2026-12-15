@@ -344,6 +344,17 @@
     "NA-A9-ee05ac3a",
     "NA-S5-ef4cbbe0"
    ]
+  },
+  {
+   "id": "supply_chain",
+   "title": "Supply chain",
+   "explanation": "The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, licences, updates.",
+   "applicable": true,
+   "score": 99,
+   "grade": "A",
+   "finding_ids": [
+    "NA-S5-ef4cbbe0"
+   ]
   }
  ],
  "architecture": null,

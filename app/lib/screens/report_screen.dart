@@ -509,6 +509,10 @@ class _Governance extends StatelessWidget {
           Text('Layers run: ${(cov['layers_run'] as List? ?? []).join(", ")} · '
               'files scanned: ${cov['files_scanned'] ?? "?"}'
               '${cov['git_tracked_only'] == true ? " (git-tracked only)" : ""}'),
+          if (cov['dependencies'] case final Map deps) ...[
+            const SizedBox(height: 6),
+            Text(_depsLine(deps)),
+          ],
           const SizedBox(height: 8),
           const Text('Not covered by this assessment:',
               style: TextStyle(fontWeight: FontWeight.w600)),
@@ -692,4 +696,15 @@ class _SubScoreRow extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// "Dependencies: 250 (Pub 170, PyPI 64, …) · vulnerabilities checked online / offline".
+String _depsLine(Map deps) {
+  final by = (deps['by_ecosystem'] as Map? ?? {}).entries.toList()
+    ..sort((a, b) => (b.value as num).compareTo(a.value as num));
+  final parts = by.map((e) => '${e.key} ${e.value}').join(', ');
+  final scanned = (deps['source_scanned'] as List? ?? []).length;
+  return 'Dependencies: ${deps['total'] ?? 0}${parts.isEmpty ? '' : ' ($parts)'} · '
+      '${deps['online'] == true ? 'known vulnerabilities checked online (OSV.dev)'
+          '${scanned > 0 ? ', $scanned source-scanned' : ''}' : 'offline: known vulnerabilities not checked'}';
 }

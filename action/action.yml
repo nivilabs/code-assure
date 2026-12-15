@@ -18,6 +18,9 @@ inputs:
   report:
     description: Where to write the JSON report (open it in the code-assure web viewer).
     default: code-assure.json
+  online:
+    description: "'true' to check dependencies against OSV.dev and the public registries (sends package names and versions, never code)."
+    default: "false"
   posture:
     description: Optional hosting-provider export (e.g. Cloudflare token summary) to assess too.
     default: ""
@@ -47,11 +50,13 @@ runs:
         IN_SARIF: ${{ inputs.sarif }}
         IN_REPORT: ${{ inputs.report }}
         IN_POSTURE: ${{ inputs.posture }}
+        IN_ONLINE: ${{ inputs.online }}
       # Inputs arrive as env vars, never interpolated into the script (no script injection).
       run: |
         args=(scan "$IN_PATH" -o "$IN_REPORT" --sarif "$IN_SARIF" --md code-assure.md)
         [ -n "$IN_POSTURE" ] && args+=(--posture "$IN_POSTURE")
         [ -n "$IN_FAIL_ON" ] && args+=(--fail-on "$IN_FAIL_ON")
+        [ "$IN_ONLINE" = "true" ] && args+=(--online)
         set +e
         code-assure "${args[@]}"
         rc=$?

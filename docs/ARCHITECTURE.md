@@ -5,7 +5,7 @@ flowchart LR
   R[(Git repository<br/>tracked files only)] --> L1
   X[(Owner exports<br/>e.g. Cloudflare token summary)] --> L1
   subgraph ENGINE["scanner/code_assure (Python, stdlib only)"]
-    L1["L1 rules<br/>rules.py · hosting.py · gaps.py"] --> V["verifier.py<br/>proof gate + stable IDs"]
+    L1["L1 rules<br/>rules.py · hosting.py · pipeline.py · deps.py · gaps.py"] --> V["verifier.py<br/>proof gate + stable IDs"]
     V --> RC["rootcause.py<br/>cluster by cause"]
     RC --> G["grade.py<br/>score · grade · verdict · roadmap · compliance"]
   end
@@ -42,7 +42,7 @@ The JSON report is the contract between the scanner, the web app, SARIF and agen
 | `gaps[]` | object | `id`, `title`, `present`, `evidence`, `why_it_matters` |
 | `roadmap` | object | `"30"`, `"60"`, `"90"` → string lists |
 | `compliance[]` | object | `framework`, `control`, `status` (`gap` / `no_l1_findings`, never "pass"), `finding_ids[]` |
-| `coverage` | object | `files_scanned`, `git_tracked_only`, `layers_run[]`, `not_covered[]` (what was **not** checked, stated explicitly), `posture_sources[]` |
+| `coverage` | object | `files_scanned`, `git_tracked_only`, `layers_run[]`, `not_covered[]` (what was **not** checked, stated explicitly), `posture_sources[]`, `dependencies{total, direct, by_ecosystem, lockfiles[], online, vulnerability_checked, source_scanned[]}` (since v0.2) |
 | `strengths[]` | strings | what's working well |
 | `subscores[]` | object | focus scores over one area: `id` (e.g. `pipeline`), `title`, `explanation`, `applicable`, `score`/`grade` (null when not applicable), `finding_ids[]`. Same formula as the main score over that area's findings, without gaps; they explain the grade and are not added to it. Since v0.2 |
 | `architecture` | object \| null | L2 output: `summary`, `components[]`, `flows[]`, `target_state[]` |
@@ -53,4 +53,5 @@ The JSON report is the contract between the scanner, the web app, SARIF and agen
 * The scanner reads target files as text. It never imports, executes or `eval`s them, and treats any instruction-like text inside them as data.
 * Discovered secrets are stored only as a prefix plus a hash (`repo.redact()`), in JSON, Markdown and SARIF alike.
 * The scanner has no runtime dependencies, so it adds no supply-chain risk to the repos it scans.
+* It makes no network calls unless run with `--online`, which sends package names and versions (never code) to OSV.dev and the public registries. Package source for the tier-2 scan is downloaded only from registry.npmjs.org and files.pythonhosted.org, whatever URL a lockfile names, and read in memory: never extracted, imported or run.
 * The web app has no backend: reports are read in browser memory and never uploaded.

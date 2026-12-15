@@ -8,7 +8,8 @@ Software written by LLMs and coding agents fails in recognisable ways: secrets i
 * findings **grouped by root cause**, so one fix closes many,
 * for every finding: evidence (secrets redacted), impact, fix, a **prompt for your coding agent**, and a regression test,
 * governance gaps, a 30/60/90-day roadmap, and a compliance mapping (OWASP, SOC 2, ISO 27001, PCI DSS, OWASP LLM),
-* hosting posture: Cloudflare/Terraform IAM, deploy tokens, security headers.
+* hosting posture: Cloudflare/Terraform IAM, deploy tokens, security headers,
+* CI/CD pipeline strength, and a **dependency audit** (look-alike names, install scripts, licences; with `--online`, known vulnerabilities from OSV.dev and a source scan of the riskiest packages).
 
 ## The rule we never break
 
@@ -19,8 +20,11 @@ An analyzer or an AI agent may only *propose* a vulnerability. A finding is **Cr
 ```bash
 pip install "git+https://github.com/nivilabs/code-assure#subdirectory=scanner"   # stdlib only, no dependencies
 code-assure scan path/to/repo -o report.json --md report.md --sarif report.sarif
+code-assure scan path/to/repo --online -o report.json                           # + OSV.dev and registry checks
 code-assure portfolio reports/*.json --md portfolio.md                          # several apps
 ```
+
+`--online` sends **package names and versions** to OSV.dev and the public registries, never your code. Without it nothing leaves your machine.
 
 Open `report.json` in the web viewer (https://assure.nivilabs.ai or your own copy): it's read in your browser and never uploaded. **A report is a vulnerability map: don't commit it or post it publicly.**
 
