@@ -53,9 +53,25 @@ Analyzers and AI agents may only *propose* a severity. `scanner/code_assure/veri
 | G6 | No compliance evidence (SOC 2, ISO 27001, PCI DSS if card data is touched) | Lost enterprise deals; failed vendor-security questionnaires |
 | G7 | "Shadow AI apps": business units shipping internal tools from vibe-coding platforms with no inventory | The CIO doesn't know these apps exist, let alone their risk |
 
-## Planned classes
+## Agentic AI (AG1–AG11)
 
-* **AG1–AG11: agentic-AI safety** (least-privilege tools, human approval for consequential actions, untrusted input reaching tool-using agents, sandboxed code execution, MCP server trust, memory isolation, inter-agent trust, budgets, audit trail, output handling, agent identity). These produce a separate Agentic-AI Assure Score.
+Checked when a repository contains agents: an LLM SDK or agent framework with tool definitions, or MCP server configuration. They produce the **Agentic AI** focus score and count in the main grade like any other finding. L1 proves configuration facts (a tool *is* registered with shell access); whether an injected instruction actually steers the agent is a runtime question, so those findings are LIKELY or HYPOTHESIS.
+
+| ID | Control | Example finding | OWASP LLM 2025 |
+|---|---|---|---|
+| AG1 | Least-privilege tools | a tool that runs shell commands or arbitrary SQL | LLM06 |
+| AG2 | Human approval for consequential actions | the agent can send email, refund, delete or deploy with no confirmation | LLM06 |
+| AG3 | Untrusted input → tool-using agent | one agent reads untrusted content, holds private data *and* can send data out | LLM01 |
+| AG4 | Sandboxed code execution | model-written code runs in-process or with `allow_dangerous_code=True` | LLM05 |
+| AG5 | MCP server trust | MCP servers started from unpinned packages, or over plain HTTP | LLM03 |
+| AG6 | Memory and RAG isolation | vector search without a tenant filter in a multi-tenant app | LLM08 |
+| AG7 | Inter-agent trust | unbounded delegation between agents | LLM06 |
+| AG8 | Budgets | a hand-written agent loop with no step limit | LLM10 |
+| AG9 | Agent audit trail | tool calls not logged or traced | LLM06 |
+| AG10 | Output handling | model output rendered as HTML or interpolated into SQL | LLM05 |
+| AG11 | Agent secrets | credentials in prompts, or literal secrets in MCP config | LLM02 |
+
+## Planned classes
 * **Domain packs:** payments & money handling first, then healthcare, children & education, privacy.
 
 See [ROADMAP.md](../ROADMAP.md).

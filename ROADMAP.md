@@ -8,7 +8,8 @@
 | Next | Pipeline checks that need the GitHub API: branch protection, environment reviewers, runner registration, cache scopes |
 | ✅ v0.2 | Dependency audit tiers 1–2: inventory, look-alike names, install scripts, licences; `--online` OSV.dev vulnerabilities, registry checks, source scan of the riskiest |
 | Later | Dependency audit tier 3 (`deps: deep`): source-scan every dependency, cached by package@version; Maven, Cargo, RubyGems; yarn/pnpm lockfiles |
-| Next | Agentic-AI Assure Score: controls AG1–AG11 for products that run tool-using agents |
+| ✅ v0.2 | Agentic-AI Assure Score (L1): controls AG1–AG11, OWASP LLM Top 10 mapping |
+| Later | Agentic L3 probes: canary documents and messages through the real agent flow (paid service) |
 | Later | Cloud posture from exports: AWS, Azure, GCP IAM and policies |
 | Later | Domain packs: payments & money handling, then healthcare, children & education, privacy |
 | Later | L2 architecture reasoning (AI proposes, verifier decides) |

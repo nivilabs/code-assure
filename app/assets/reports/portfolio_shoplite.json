@@ -319,6 +319,42 @@
    "control": "A.8.16 Monitoring activities",
    "status": "no_l1_findings",
    "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM06:2025 Excessive Agency",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM01:2025 Prompt Injection",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM05:2025 Improper Output Handling",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM03:2025 Supply Chain",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM08:2025 Vector and Embedding Weaknesses",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM02:2025 Sensitive Information Disclosure",
+   "status": "no_l1_findings",
+   "finding_ids": []
   }
  ],
  "coverage": {

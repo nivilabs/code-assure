@@ -117,6 +117,15 @@ CONTROLS = {
     "S10": [("OWASP Top 10", "A04:2021 Insecure Design"), ("SOC 2", "A1.1 Capacity")],
     "A4": [("OWASP Top 10", "A09:2021 Security Logging & Monitoring Failures"), ("ISO 27001", "A.8.16 Monitoring activities")],
     "A9": [("OWASP Top 10", "A08:2021 Software & Data Integrity Failures"), ("SOC 2", "CC8.1 Change management"), ("ISO 27001", "A.8.32 Change management")],
+    # Agentic controls (docs/TAXONOMY.md AG1-AG11) map to the OWASP Top 10 for LLM Applications 2025.
+    **{c: [("OWASP LLM Top 10", "LLM06:2025 Excessive Agency")] for c in ("AG1", "AG2", "AG7", "AG9")},
+    "AG3": [("OWASP LLM Top 10", "LLM01:2025 Prompt Injection"), ("OWASP LLM Top 10", "LLM06:2025 Excessive Agency")],
+    "AG4": [("OWASP LLM Top 10", "LLM05:2025 Improper Output Handling"), ("OWASP Top 10", "A03:2021 Injection")],
+    "AG5": [("OWASP LLM Top 10", "LLM03:2025 Supply Chain")],
+    "AG6": [("OWASP LLM Top 10", "LLM08:2025 Vector and Embedding Weaknesses"), ("SOC 2", "CC6.1 Logical access")],
+    "AG8": [("OWASP LLM Top 10", "LLM10:2025 Unbounded Consumption")],
+    "AG10": [("OWASP LLM Top 10", "LLM05:2025 Improper Output Handling")],
+    "AG11": [("OWASP LLM Top 10", "LLM02:2025 Sensitive Information Disclosure")],
 }
 
 

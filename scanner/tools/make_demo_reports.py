@@ -117,6 +117,12 @@ def findings(fixed: bool) -> list[Finding]:
           "Upgrade pdfjs-dist to 4.2.67 or later, which fixes all of them.",
           "Upgrade pdfjs-dist from 2.16.105 to 4.2.67, regenerate the lockfile and run the tests; set isEvalSupported: false.",
           "Dependency audit in CI (OSV) fails on pdfjs-dist 2.16.105.", "CWE-1395", "A06:2021", 0.5)]),
+        *([] if fixed else [F("AG2.no_approval", "AG2", "HR assistant can send_email, delete_employee with no approval step", "medium", "likely",
+          "supabase/functions/assistant/tools.ts", 12, "Consequential tools: send_email, delete_employee; no approval/interrupt mechanism found.",
+          "A prompt-injected CV or email can make the assistant email staff or delete records on its own.",
+          "Require a human confirmation before consequential tools execute.",
+          "Add an approval step in front of send_email and delete_employee in supabase/functions/assistant/tools.ts: return a pending action the HR admin must confirm.",
+          "Test: calling delete_employee without approval does nothing and returns 'approval required'.", "CWE-862", "LLM06:2025", 1)]),
         F("S10.no_rate_limit", "S10", "Sign-up and invite endpoints have no rate limit", "low", "proven",
           "supabase/functions/invite/index.ts", 1, "200 invites sent in 30 s from one account within the agreed budget.",
           "Invite spam from your domain hurts email deliverability.", "Rate-limit per user and per org.",
@@ -199,6 +205,10 @@ def build(fixed: bool) -> dict:
                             fs, PIPELINE_RULES, True),
                    subscore("supply_chain", "Supply chain", "The code you depend on: known vulnerabilities, look-alike "
                             "names, install scripts, pinning, licences, updates.", fs, (), True, prefixes=("S5.",))]
+    r.subscores.append(subscore("agentic", "Agentic AI", "How safely the product's AI agents are built (AG1-AG11): "
+                                "least-privilege tools, human approval, untrusted input, sandboxed code, MCP trust, memory "
+                                "isolation, delegation, budgets, audit trail, output handling, secrets.",
+                                fs, (), True, prefixes=("AG",)))
     r.architecture = ARCH
     return r.to_json()
 
