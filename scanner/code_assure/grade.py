@@ -48,6 +48,19 @@ def grade(findings: list[Finding], gaps: list[Gap], rc_titles: dict[str, str]) -
     return letter, score, drivers
 
 
+def subscore(sid: str, title: str, explanation: str, findings: list[Finding], rules: tuple[str, ...],
+             applicable: bool) -> dict:
+    """A focused score over one area (e.g. Pipeline), same formula as the main
+    grade but over that area's findings only, without governance gaps. It
+    explains a part of the grade; it doesn't add to it (those findings already
+    count in the main score)."""
+    mine = [f for f in findings if f.rule in rules]
+    letter, score, _ = grade(mine, [], {})
+    return {"id": sid, "title": title, "explanation": explanation, "applicable": applicable,
+            "score": score if applicable else None, "grade": letter if applicable else None,
+            "finding_ids": [f.id for f in sorted(mine, key=lambda f: SEV_RANK[f.severity])]}
+
+
 def verdict(findings: list[Finding], letter: str) -> dict:
     proven_severe = [f for f in findings if f.proof == PROVEN and f.severity in ("critical", "high")]
     likely_severe = [f for f in findings if f.proposed_severity in ("critical", "high")]

@@ -207,6 +207,14 @@ class _Executive extends StatelessWidget {
           ],
         ]),
       ),
+      if (r.subscores.isNotEmpty)
+        SectionCard(
+          title: 'Focus scores',
+          trailing: const HelpIcon('subscore'),
+          child: Column(children: [
+            for (final sc in r.subscores) _SubScoreRow(r, sc),
+          ]),
+        ),
       if (r.strengths.isNotEmpty)
         SectionCard(
           title: "What's working well",
@@ -618,5 +626,70 @@ class _Retest extends StatelessWidget {
           ]),
         ),
     ]);
+  }
+}
+
+class _SubScoreRow extends StatelessWidget {
+  const _SubScoreRow(this.r, this.sc);
+  final AssureReport r;
+  final SubScore sc;
+
+  @override
+  Widget build(BuildContext context) {
+    final fs = [
+      for (final id in sc.findingIds)
+        if (r.finding(id) case final Finding f) f
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        sc.applicable
+            ? GradeBadge(sc.grade ?? '?', size: 44)
+            : const SizedBox(
+                width: 44,
+                child: Icon(Icons.remove_circle_outline,
+                    color: AppColors.textDisabled)),
+        const SizedBox(width: 14),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+                sc.applicable
+                    ? '${sc.title}  ·  ${sc.score}/100'
+                    : '${sc.title}  ·  not applicable',
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            Text(sc.explanation,
+                style: const TextStyle(
+                    color: AppColors.textSecondary, height: 1.4)),
+            if (sc.applicable && fs.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Text('No findings in this area.',
+                    style: TextStyle(color: Color(0xFF22C55E))),
+              ),
+            for (final f in fs.take(5))
+              InkWell(
+                onTap: () => openFinding(context, r, f),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(children: [
+                    SeverityPill(f.severity, proposed: f.proposedSeverity),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: Text(f.title, overflow: TextOverflow.ellipsis)),
+                  ]),
+                ),
+              ),
+            if (fs.length > 5)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('+ ${fs.length - 5} more on the Findings tab',
+                    style: const TextStyle(color: AppColors.textSecondary)),
+              ),
+          ]),
+        ),
+      ]),
+    );
   }
 }

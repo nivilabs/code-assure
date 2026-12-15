@@ -95,6 +95,14 @@ const helpTopics = {
     'Average score',
     'Plain mean of the apps\' scores. It ignores the grade caps, so read it as a trend, not a grade.'
   ),
+  'subscore': (
+    'Focus scores',
+    'The same formula as the main score, applied only to one area\'s findings (for example Pipeline: '
+        'how hard it is to get malicious code to production through CI/CD). Governance gaps are not '
+        'included. A focus score explains part of the grade; it is not added to it, because those '
+        'findings already count in the main score. "Not applicable" means the area doesn\'t exist in '
+        'this repository (e.g. no CI workflows).'
+  ),
 };
 
 class HelpIcon extends StatelessWidget {

@@ -488,6 +488,19 @@
   "An audit table exists for admin actions.",
   "Stripe test mode was available for safe webhook testing."
  ],
+ "subscores": [
+  {
+   "id": "pipeline",
+   "title": "Pipeline",
+   "explanation": "How hard it is to get malicious code to production through CI/CD: injection, triggers, token scope, pinning, cloud keys, deploy gates, release provenance.",
+   "applicable": true,
+   "score": 96,
+   "grade": "A",
+   "finding_ids": [
+    "NA-A9-fee7cb14"
+   ]
+  }
+ ],
  "architecture": {
   "summary": "A Lovable-generated React SPA talks directly to Supabase (Postgres + RLS) with the anon key; four edge functions handle payroll export, Stripe webhooks, invites and an AI policy assistant. The only tenant boundary is RLS — the A1/A2 pattern.",
   "components": [
@@ -578,6 +591,7 @@
   "previous_grade": "F",
   "grade": "B",
   "fixed": [
+   "NA-A9-f3322c27",
    "NA-S1-daf3ed4c",
    "NA-S2-98bc654c",
    "NA-S3-685c38f3",

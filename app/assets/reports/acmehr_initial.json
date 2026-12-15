@@ -30,17 +30,18 @@
   "The frontend is the backend (A1): −45 points",
   "No real tenancy model (A2): −30 points",
   "Secrets are not managed (G3): −30 points",
-  "No supply-chain control (G2): −6 points",
-  "Unbounded cost and abuse (A6): −4 points"
+  "Delivery pipeline and agents hold production authority (A9): −19 points",
+  "No supply-chain control (G2): −6 points"
  ],
  "verdict": {
   "ship": false,
   "headline": "Not ready for enterprise customer data. Three proven issues let one customer's employees read another customer's records, use paid features free, or activate subscriptions without paying.",
-  "proven_severe": 4,
+  "proven_severe": 5,
   "unconfirmed_severe": 1,
   "path_to_b": {
    "target": "B",
    "finding_ids": [
+    "NA-A9-f3322c27",
     "NA-S7-34d2fc67",
     "NA-S3-685c38f3",
     "NA-A4-b2a66079",
@@ -59,7 +60,7 @@
  },
  "counts": {
   "critical": 3,
-  "high": 1,
+  "high": 2,
   "medium": 5,
   "low": 1,
   "info": 0
@@ -106,6 +107,22 @@
    "effort_days": 1
   },
   {
+   "id": "A9",
+   "title": "Delivery pipeline and agents hold production authority",
+   "explanation": "Changes, including agent-authored ones, reach production without a human gate, and CI/agents hold broad credentials.",
+   "worst_severity": "high",
+   "finding_ids": [
+    "NA-A9-f3322c27",
+    "NA-A9-fee7cb14"
+   ],
+   "finding_count": 2,
+   "proven_count": 2,
+   "related_gaps": [
+    "G4"
+   ],
+   "effort_days": 0.3
+  },
+  {
    "id": "A6",
    "title": "Unbounded cost and abuse",
    "explanation": "Expensive operations (AI calls, sign-ups, uploads) have no per-user limits: one user can run up the bill or the abuse.",
@@ -131,21 +148,6 @@
    "finding_count": 1,
    "proven_count": 1,
    "related_gaps": [],
-   "effort_days": 0.2
-  },
-  {
-   "id": "A9",
-   "title": "Delivery pipeline and agents hold production authority",
-   "explanation": "Changes, including agent-authored ones, reach production without a human gate, and CI/agents hold broad credentials.",
-   "worst_severity": "medium",
-   "finding_ids": [
-    "NA-A9-fee7cb14"
-   ],
-   "finding_count": 1,
-   "proven_count": 1,
-   "related_gaps": [
-    "G4"
-   ],
    "effort_days": 0.2
   },
   {
@@ -233,6 +235,29 @@
    "proposed_severity": null,
    "id": "NA-S7-34d2fc67",
    "class": "S7"
+  },
+  {
+   "rule": "A9.script_injection",
+   "title": "Issue titles expanded into a CI shell script",
+   "severity": "high",
+   "proof": "proven",
+   "location": {
+    "file": ".github/workflows/triage.yml",
+    "line": 18,
+    "endpoint": null
+   },
+   "evidence": "`${{ github.event.issue.title }}` inside `run:`; triggered by issues (opened).",
+   "impact": "Anyone can open an issue whose title is a shell command and have CI run it with the workflow's write token.",
+   "fix": "Pass the title through an env var and quote it in the script.",
+   "agent_prompt": "In .github/workflows/triage.yml, move `${{ github.event.issue.title }}` into `env: TITLE` and use \"$TITLE\" in the script.",
+   "regression_test": "Workflow lint (zizmor) fails on template injection.",
+   "cwe": "CWE-78",
+   "owasp": "A08:2021",
+   "effort_days": 0.1,
+   "root_cause": "A9",
+   "proposed_severity": null,
+   "id": "NA-A9-f3322c27",
+   "class": "A9"
   },
   {
    "rule": "S2.plan_client_only",
@@ -452,6 +477,7 @@
    "NA-S1-daf3ed4c — Any signed-up user can read every customer's employee records (~3d)",
    "NA-S3-685c38f3 — Supabase service-role key shipped in the JavaScript bundle (~1d)",
    "NA-S7-34d2fc67 — Payment webhook accepts forged events (~0.5d)",
+   "NA-A9-f3322c27 — Issue titles expanded into a CI shell script (~0.1d)",
    "NA-S2-98bc654c — Premium payroll export is enforced only in the browser (~2d)",
    "NA-A4-b2a66079 — Audit-log write failures are silently ignored (~0.25d)",
    "NA-A9-fee7cb14 — Lovable auto-deploys every agent change to production (~0.25d)",
@@ -508,6 +534,7 @@
    "control": "A.8.32 Change management",
    "status": "gap",
    "finding_ids": [
+    "NA-A9-f3322c27",
     "NA-A9-fee7cb14"
    ]
   },
@@ -559,6 +586,7 @@
    "status": "gap",
    "finding_ids": [
     "NA-S7-34d2fc67",
+    "NA-A9-f3322c27",
     "NA-A9-fee7cb14"
    ]
   },
@@ -603,6 +631,7 @@
    "control": "CC8.1 Change management",
    "status": "gap",
    "finding_ids": [
+    "NA-A9-f3322c27",
     "NA-A9-fee7cb14",
     "NA-S5-d9cec804"
    ]
@@ -655,6 +684,20 @@
   "Supabase secrets are used for edge-function configuration.",
   "An audit table exists for admin actions.",
   "Stripe test mode was available for safe webhook testing."
+ ],
+ "subscores": [
+  {
+   "id": "pipeline",
+   "title": "Pipeline",
+   "explanation": "How hard it is to get malicious code to production through CI/CD: injection, triggers, token scope, pinning, cloud keys, deploy gates, release provenance.",
+   "applicable": true,
+   "score": 81,
+   "grade": "C",
+   "finding_ids": [
+    "NA-A9-f3322c27",
+    "NA-A9-fee7cb14"
+   ]
+  }
  ],
  "architecture": {
   "summary": "A Lovable-generated React SPA talks directly to Supabase (Postgres + RLS) with the anon key; four edge functions handle payroll export, Stripe webhooks, invites and an AI policy assistant. The only tenant boundary is RLS — the A1/A2 pattern.",

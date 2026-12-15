@@ -84,6 +84,7 @@ class Report:
     compliance: list[dict[str, Any]] = field(default_factory=list)
     coverage: dict[str, Any] = field(default_factory=dict)
     strengths: list[str] = field(default_factory=list)
+    subscores: list[dict[str, Any]] = field(default_factory=list)
     architecture: dict[str, Any] | None = None
     retest: dict[str, Any] | None = None
 
@@ -111,6 +112,7 @@ class Report:
             "compliance": self.compliance,
             "coverage": self.coverage,
             "strengths": self.strengths,
+            "subscores": self.subscores,
             "architecture": self.architecture,
             "retest": self.retest,
         }

@@ -52,6 +52,11 @@ class AssureReport {
       _list(raw['root_causes']).map((e) => RootCause(_map(e))).toList();
   List<Map<String, dynamic>> get gaps => _list(raw['gaps']).map(_map).toList();
   List<String> get strengths => _strings(raw['strengths']);
+
+  /// Focused scores over one area (e.g. Pipeline). They explain part of the
+  /// grade; they are not added to it. Absent in reports before v0.2.
+  List<SubScore> get subscores =>
+      _list(raw['subscores']).map((e) => SubScore(_map(e))).toList();
   Map<String, List<String>> get roadmap => {
         for (final k in ['30', '60', '90']) k: _strings(_map(raw['roadmap'])[k])
       };
@@ -73,6 +78,18 @@ class AssureReport {
       });
     return fs.take(5).toList();
   }
+}
+
+class SubScore {
+  SubScore(this.raw);
+  final Map<String, dynamic> raw;
+  String get id => raw['id']?.toString() ?? '';
+  String get title => raw['title']?.toString() ?? id;
+  String get explanation => raw['explanation']?.toString() ?? '';
+  bool get applicable => raw['applicable'] == true;
+  int? get score => (raw['score'] as num?)?.toInt();
+  String? get grade => raw['grade']?.toString();
+  List<String> get findingIds => _strings(raw['finding_ids']);
 }
 
 class Finding {
