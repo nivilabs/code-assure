@@ -1,0 +1,66 @@
+name: code-assure
+description: Proof-gated security and architecture assurance for AI-built repos. Grade, root causes, SARIF for code scanning.
+author: Nivi Labs
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: Repository path to scan.
+    default: "."
+  fail-on:
+    description: Fail the step if a finding at or above this severity exists (critical, high, medium, low). Empty = never fail.
+    default: ""
+  sarif:
+    description: Where to write SARIF (upload it with github/codeql-action/upload-sarif).
+    default: code-assure.sarif
+  report:
+    description: Where to write the JSON report (open it in the code-assure web viewer).
+    default: code-assure.json
+  posture:
+    description: Optional hosting-provider export (e.g. Cloudflare token summary) to assess too.
+    default: ""
+
+outputs:
+  grade:
+    description: Letter grade A–F.
+    value: ${{ steps.scan.outputs.grade }}
+  score:
+    description: Score 0–100.
+    value: ${{ steps.scan.outputs.score }}
+
+runs:
+  using: composite
+  steps:
+    # Installs the scanner from this action's own checkout: no third-party
+    # actions, no registry download at run time (the scanner is stdlib-only).
+    - name: Install code-assure
+      shell: bash
+      run: python3 -m pip install --quiet --disable-pip-version-check "$GITHUB_ACTION_PATH/../scanner"
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        IN_PATH: ${{ inputs.path }}
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_SARIF: ${{ inputs.sarif }}
+        IN_REPORT: ${{ inputs.report }}
+        IN_POSTURE: ${{ inputs.posture }}
+      # Inputs arrive as env vars, never interpolated into the script (no script injection).
+      run: |
+        args=(scan "$IN_PATH" -o "$IN_REPORT" --sarif "$IN_SARIF" --md code-assure.md)
+        [ -n "$IN_POSTURE" ] && args+=(--posture "$IN_POSTURE")
+        [ -n "$IN_FAIL_ON" ] && args+=(--fail-on "$IN_FAIL_ON")
+        set +e
+        code-assure "${args[@]}"
+        rc=$?
+        set -e
+        python3 - "$IN_REPORT" >> "$GITHUB_OUTPUT" <<'PY'
+        import json, sys
+        r = json.load(open(sys.argv[1], encoding="utf-8"))
+        print(f"grade={r['grade']}")
+        print(f"score={r['score']}")
+        PY
+        cat code-assure.md >> "$GITHUB_STEP_SUMMARY"
+        exit $rc

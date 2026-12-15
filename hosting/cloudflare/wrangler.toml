@@ -1,0 +1,13 @@
+# Cloudflare Workers static assets. Copy to app/wrangler.toml, set name and
+# your own domain, then: cd app && flutter build web --release && npx wrangler deploy
+# Security headers come from app/web/_headers (copied into build/web).
+name = "my-assure"                  # your Worker name
+compatibility_date = "2026-12-01"
+
+# Serve only from your own domain (uncomment), so zone protections apply.
+# routes = [ { pattern = "assure.example.com", custom_domain = true } ]
+# workers_dev = false   # if your account allows toggling it; otherwise turn the workers.dev route off in the dashboard
+
+[assets]
+directory = "build/web"
+not_found_handling = "single-page-application"

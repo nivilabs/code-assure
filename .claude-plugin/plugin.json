@@ -1,0 +1,10 @@
+{
+  "name": "code-assure",
+  "version": "0.1.0",
+  "description": "Proof-gated security and architecture assurance for AI-built repos: assess, explain the grade, fix findings as reviewable PRs, map to compliance frameworks.",
+  "author": { "name": "Nivi Labs", "url": "https://github.com/nivilabs" },
+  "homepage": "https://github.com/nivilabs/code-assure",
+  "repository": "https://github.com/nivilabs/code-assure",
+  "license": "Apache-2.0",
+  "keywords": ["security", "pentest", "sast", "supply-chain", "compliance", "ai-generated-code", "agentic"]
+}

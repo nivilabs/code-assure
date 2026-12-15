@@ -1,0 +1,39 @@
+# How scores work
+
+Every app starts at **100** and loses points for what the assessment finds. The score is a pure function of the findings, so the same code always gets the same score, and every report lists where the points went (`grade_drivers`).
+
+## 1. Each finding costs severity × confidence
+
+| Severity | Proven ×1 | Likely ×0.6 | Hypothesis ×0.25 |
+|---|---:|---:|---:|
+| Critical | 30 | 18 | 7.5 |
+| High | 15 | 9 | 3.75 |
+| Medium | 4 | 2.4 | 1 |
+| Low | 1 | 0.6 | 0.25 |
+
+## 2. Two limits
+
+* All **Low** findings together cost at most **8** points, so seventy hygiene items never outweigh one real hole.
+* Each **missing governance control** costs **2** points: threat model, SBOM, AI provenance, secrets manager, CODEOWNERS review gate, security contact, audit log, security tests.
+
+## 3. Grade from the score
+
+| A | B | C | D | F |
+|---|---|---|---|---|
+| ≥ 90 | 80–89 | 68–79 | 50–67 | < 50 |
+
+**Caps:** a PROVEN Critical caps the grade at D, and a PROVEN High caps it at C, whatever the score. Only proven findings can cap a grade.
+
+## 4. Worked example
+
+```
+100
+ − 15.4  five Medium: three proven (4 each), one likely (2.4), one hypothesis (1)
+ −  8    seventy-four Low, capped at 8
+ −  6    three missing controls (SBOM, CODEOWNERS, security contact) × 2
+ = 70.6 → 71 → C
+```
+
+A repo with no findings at all can still score 84 (B) if eight governance controls are missing: the score measures process as well as code.
+
+The numbers live in `scanner/code_assure/grade.py`. The web app's explainer is tested against that file, so the two can't drift apart. Weights are v0 and will be calibrated with real-world reports.

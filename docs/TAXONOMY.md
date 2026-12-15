@@ -1,0 +1,62 @@
+# Taxonomy: what code-assure looks for, and why AI-built code produces it
+
+Every finding has a **class**. Classes say *what* is wrong and *why LLMs and coding agents tend to produce it*. That's what makes the rules specific to AI-built software rather than generic. Findings are grouped by **root cause** (mostly the A- and G-classes) because fixing one cause usually closes many findings.
+
+## Proof levels (the rule we never break)
+
+| Proof | Meaning | May be Critical/High? |
+|---|---|---|
+| **proven** | Deterministic evidence (a fact about the code or configuration) or a reproduced exploit | Yes |
+| **likely** | Strong static evidence, not confirmed against the running system | No: capped at Medium, with `proposed_severity` kept |
+| **hypothesis** | A labelled guess worth checking | No: capped at Medium |
+
+Analyzers and AI agents may only *propose* a severity. `scanner/code_assure/verifier.py` is the only component that finalises it.
+
+## Security flaw classes (S1–S10)
+
+| # | Class | Typical concrete forms | Why LLM-coded apps produce it | How we detect and prove it |
+|---|---|---|---|---|
+| S1 | **Broken authorization / data access** (OWASP A01) | Supabase RLS off or `USING (true)`; Firestore rules with `allow read, write: if request.auth != null`; IDOR; inverted auth checks; `is_admin` stored in a document the user can write | The model makes the *happy path* work. A permissive rule "fixes" the permission-denied error the user pasted in, and nothing pushes back on it. | Pull the rules/policies (read-only access); run two-account, cross-tenant probes with the public anon key; prove by reading tenant B's synthetic canary record as tenant A |
+| S2 | **Client-side-only enforcement** | Paywall, quota, role or feature flag checked only in the UI; price or plan sent from the client | "Hide the button" gets the UI working; the model rarely adds the matching server-side check unless asked | Call the API directly while skipping the UI; prove with a premium resource fetched by a free test account |
+| S3 | **Secrets in client bundles / repos** | Service-role key in the JavaScript bundle; `VITE_`/`NEXT_PUBLIC_` prefixes on secrets; `.env` committed; keys in mobile apps | Prefix conventions that expose variables to the browser are easy to misapply, and the model copies whichever variable name works | Scan the served bundle and APK/IPA for secrets, classify each key's privilege, prove with a harmless call (e.g. checking the key's role), and never use it beyond that |
+| S4 | **Environment and configuration drift** | Test payment keys in production; env-var name mismatches that silently fall back to a default; debug mode on; permissive CORS (`*` with credentials) | Code tolerates missing configuration by design ("graceful fallback"), so mistakes fail *open* and silently | Config diff between environments; fingerprint live endpoints (test-mode payment indicators, debug headers) |
+| S5 | **Supply chain** | Hallucinated packages (slopsquatting); unpinned transitive dependencies; abandoned or vulnerable versions copied from old training data | Models suggest packages from memory, often stale, sometimes non-existent | Lockfile analysis, registry existence and age checks, typosquat distance, known-vulnerability scan, pin-coverage score |
+| S6 | **Classic injection and input handling** | SQL/NoSQL injection, XSS via raw-HTML rendering, SSRF in "fetch this URL" or AI features, path traversal in uploads, unrestricted file types | Generated code favours brevity; validation is the first thing dropped | SAST with LLM-pattern rule packs, then dynamic confirmation in a sandbox |
+| S7 | **Payments and business logic** | Webhook signature not verified; webhook replay; refund/entitlement races; coupon stacking; amounts trusted from the client | Payment flows get *built* but not *threat-modelled*; the model has never "seen" an attacker in the conversation | Targeted dynamic tests against the customer's test-mode payment setup (replay, tamper, race); prove with an entitlement granted without payment |
+| S8 | **Auth and session** | Missing email verification; JWTs not verified server-side; long-lived tokens; magic links reusable or never expiring; no rate limit on OTP | Auth templates are glued together across providers; edge cases are skipped | Auth-flow test suite: token replay, expiry, verification bypass, brute-force rate checks |
+| S9 | **Features that themselves use LLMs** (OWASP Top 10 for LLM Applications) | Prompt injection through user content; over-privileged tool calling; system-prompt or secret leakage; no output handling; no spend caps (denial-of-wallet) | AI-built apps very often *contain* AI features, built the same fast way | Prompt-injection corpus, tool-permission review, spend-cap test (bounded and authorised), leakage probes |
+| S10 | **Abuse and availability** | No rate limiting; unbounded queries; enumeration; open sign-up spam | Not part of any feature request, so never built | Rate-limit and enumeration probes within agreed budgets |
+
+## Architecture flaw classes (A1–A9): root causes
+
+| # | Architecture flaw | What it looks like | Business consequence |
+|---|---|---|---|
+| A1 | **"The frontend is the backend"** | A BaaS client talks to the database directly; the only boundary is rules that nobody reviews | Every future feature can leak data; there's no place to put a policy |
+| A2 | **No tenancy model** | Tenant isolation by convention (a `where org_id ==` filter in the client) rather than enforced by the platform; a single boolean `is_admin` | Cross-customer exposure, which kills enterprise sales and triggers breach notification |
+| A3 | **Logic duplicated instead of centralised** | The same check or error handling copy-pasted across N files, each drifting slightly | Fixes land in 14 of 15 places; inconsistent behaviour is an attack surface |
+| A4 | **Fail-open error handling** | `except: pass`, permissive defaults, fallbacks on missing configuration | Security controls silently disappear when configuration drifts |
+| A5 | **Missing data invariants** | Fields that are "supposed to be" populated aren't; children without parents; no schema validation | Authorization or billing logic that relies on those fields silently grants access |
+| A6 | **Unbounded cost architecture** | Uncapped calls to LLMs or paid APIs per user action | Denial-of-wallet; a single abusive user can produce a five-figure bill |
+| A7 | **No security observability** | No audit log, no alerting on authorization failures, no record of admin actions | Breaches go undetected; can't answer "what was accessed?" for regulators |
+| A8 | **Self-confirming tests** | Tests generated by the same model, in the same session, sharing its blind spots; heavy mocking | High coverage numbers with none of the security behaviour actually tested |
+| A9 | **Agentic delivery with production authority** | Coding agents or CI holding production credentials; auto-deploy without a gate; autonomous fix loops; MCP servers with broad scopes | An agent can do in seconds what an insider attacker would do (the Replit-class incident) |
+
+## Gaps (G1–G7): process, governance and evidence
+
+| # | Gap | Why it matters to a CIO |
+|---|---|---|
+| G1 | No threat model or data-flow inventory | Can't answer "where does personal or payment data go?" |
+| G2 | No SBOM (software bill of materials) or AI provenance record (which code was agent-written, by which model/tool, reviewed by whom) | Emerging procurement and regulatory asks; due-diligence blockers |
+| G3 | No secrets management or rotation | A single leak stays valid forever |
+| G4 | No human review gate for agent-authored changes to auth, payments or data rules | The riskiest diffs merge unreviewed |
+| G5 | No incident response or breach-notification readiness | Legal exposure under GDPR, India's DPDP Act, CCPA and others |
+| G6 | No compliance evidence (SOC 2, ISO 27001, PCI DSS if card data is touched) | Lost enterprise deals; failed vendor-security questionnaires |
+| G7 | "Shadow AI apps": business units shipping internal tools from vibe-coding platforms with no inventory | The CIO doesn't know these apps exist, let alone their risk |
+
+## Planned classes
+
+* **AG1–AG11: agentic-AI safety** (least-privilege tools, human approval for consequential actions, untrusted input reaching tool-using agents, sandboxed code execution, MCP server trust, memory isolation, inter-agent trust, budgets, audit trail, output handling, agent identity). These produce a separate Agentic-AI Assure Score.
+* **Dependency audit:** known vulnerabilities, health, typo/slop-squats and install scripts for every dependency; source scans of the riskiest.
+* **Domain packs:** payments & money handling first, then healthcare, children & education, privacy.
+
+See [ROADMAP.md](../ROADMAP.md).

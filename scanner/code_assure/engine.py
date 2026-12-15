@@ -1,0 +1,111 @@
+"""Assessment orchestrator: L1 analyzers → verifier → root causes → grade → report.
+
+L2 (LLM reasoning) and L3 (dynamic probes) plug in between the analyzers and
+the verifier in later phases (docs/ARCHITECTURE.md). The verifier stays last.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import traceback
+from pathlib import Path
+
+from . import __version__
+from . import hosting  # noqa: F401  (registers the hosting_config rule)
+from .gaps import check_gaps
+from .grade import compliance, grade, path_to, roadmap, verdict
+from .model import Report
+from .repo import Repo
+from .rootcause import ROOT_CAUSES, assign, cluster
+from .rules import RULES
+from .verifier import verify
+
+NOT_COVERED_BY_L1 = [
+    "Deployed behaviour: BaaS rules / RLS as actually deployed (L3 cross-tenant canary probes)",
+    "Client-side-only enforcement, S2 (L3 client-bypass calls)",
+    "Webhook replay/tamper and auth-flow tests (L3)",
+    "Business-logic hypotheses and architecture reconstruction (L2)",
+    "Secrets in served JS bundles and mobile binaries",
+    "Full git history secret scan (only .env-style files in history are checked)",
+    "GitHub branch/environment protection and live cloud IAM (needs read-only API access)",
+    "Hosting-provider token policies, unless exported and passed with --posture (Cloudflare today)",
+]
+
+
+def assess(path: str, name: str | None = None, posture: list[str] | None = None) -> Report:
+    """``posture``: files the owner exported from their hosting providers (hosting.posture_findings)."""
+    repo = Repo.open(path)
+    raw, errors = [], []
+    for src in posture or []:
+        try:
+            with open(src, encoding="utf-8") as fh:
+                raw.extend(hosting.posture_findings(Path(src).name, fh.read()))
+        except Exception:
+            errors.append(f"posture {Path(src).name}: {traceback.format_exc(limit=1).strip().splitlines()[-1]}")
+    for r in RULES:
+        try:
+            raw.extend(r(repo))
+        except Exception:  # one broken analyzer must not hide the others — but it is reported
+            errors.append(f"{r.__name__}: {traceback.format_exc(limit=1).strip().splitlines()[-1]}")
+    findings = verify(raw)
+    assign(findings)
+    gaps, strengths = check_gaps(repo)
+    titles = {g.id: g.title for g in gaps} | {k: v[0] for k, v in ROOT_CAUSES.items()}
+    letter, score, drivers = grade(findings, gaps, titles)
+    rep = Report(
+        app={"name": name or repo.root.name, "target": f"repo:{repo.root.name}",
+             "commit": repo.head(), "stack": _stack(repo)},
+        assessed_at=dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
+        engine={"name": "code-assure", "version": __version__, "layers": ["L1"],
+                "rules": len(RULES), "analyzer_errors": errors},
+        findings=findings, gaps=gaps, strengths=strengths,
+    )
+    rep.root_causes = cluster(findings, gaps)
+    rep.grade, rep.score, rep.grade_drivers = letter, score, drivers
+    rep.verdict = verdict(findings, letter)
+    rep.verdict["path_to_b"] = path_to("B", findings, gaps)
+    rep.roadmap = roadmap(findings, gaps)
+    rep.compliance = compliance(findings)
+    rep.coverage = {"files_scanned": len(repo.files), "git_tracked_only": repo.is_git,
+                    "layers_run": ["L1"], "not_covered": NOT_COVERED_BY_L1,
+                    "posture_sources": [Path(p).name for p in posture or []]}
+    return rep
+
+
+def _stack(repo: Repo) -> list[str]:
+    files = set(repo.files)
+    joined = "\n".join(repo.files)
+    s = []
+    if any(f.endswith("pubspec.yaml") for f in files):
+        s.append("Flutter")
+    if any(f.endswith("package.json") for f in files):
+        s.append("Next.js" if "next.config" in joined else "Node.js")
+    if any(f.endswith(".py") for f in files):
+        s.append("Python")
+    if any("fastapi" in (repo.text(f) or "").lower() for f in files if f.endswith("requirements.txt")):
+        s.append("FastAPI")
+    if "firebase" in joined.lower() or any(f.endswith(".rules") for f in files):
+        s.append("Firebase")
+    if "supabase" in joined.lower():
+        s.append("Supabase")
+    if any(f.endswith(".tf") for f in files):
+        s.append("Terraform")
+    if "wrangler.toml" in joined:
+        s.append("Cloudflare Workers")
+    return s
+
+
+def diff(old: dict, new: dict) -> dict:
+    """Re-test diff (docs/TAXONOMY.md): fixed / still open / new / regressed."""
+    o = {f["id"]: f for f in old.get("findings", [])}
+    n = {f["id"]: f for f in new.get("findings", [])}
+    sev = ["critical", "high", "medium", "low", "info"]
+    regressed = [i for i in n if i in o and sev.index(n[i]["severity"]) < sev.index(o[i]["severity"])]
+    return {
+        "previous_assessed_at": old.get("assessed_at"),
+        "previous_grade": old.get("grade"), "grade": new.get("grade"),
+        "fixed": sorted(set(o) - set(n)),
+        "still_open": sorted(i for i in set(o) & set(n) if i not in regressed),
+        "new": sorted(set(n) - set(o)),
+        "regressed": sorted(regressed),
+    }

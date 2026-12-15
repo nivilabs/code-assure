@@ -1,0 +1,7 @@
+# Every change needs a maintainer's review; sensitive paths are listed explicitly.
+*                                   @nivilabs65
+/scanner/code_assure/verifier.py    @nivilabs65
+/scanner/code_assure/grade.py       @nivilabs65
+/action/                            @nivilabs65
+/.github/                           @nivilabs65
+/skills/                            @nivilabs65

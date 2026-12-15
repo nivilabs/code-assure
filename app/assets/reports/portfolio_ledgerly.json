@@ -1,0 +1,425 @@
+{
+ "schema": "nivi-assure/report@1",
+ "app": {
+  "name": "Ledgerly API (fictional demo)",
+  "target": "repo:ledgerly",
+  "commit": "a41c9e2",
+  "stack": [
+   "Python",
+   "FastAPI",
+   "Postgres"
+  ]
+ },
+ "assessed_at": "2027-02-10T09:00:00+00:00",
+ "engine": {
+  "name": "code-assure",
+  "version": "demo",
+  "layers": [
+   "L1"
+  ],
+  "rules": 0,
+  "analyzer_errors": []
+ },
+ "grade": "B",
+ "score": 84,
+ "grade_drivers": [
+  "No supply-chain control (G2): −6 points",
+  "Unbounded cost and abuse (A6): −2 points",
+  "Threat model / data-flow inventory (G1): −2 points",
+  "Incident response / security contact (G5): −2 points",
+  "Security observability (audit log of sensitive actions) (A7): −2 points"
+ ],
+ "verdict": {
+  "ship": true,
+  "headline": "Conditionally ready: no proven Critical/High, but 1 issue(s) would be Critical/High if an L3 probe confirms them. Confirm or fix before enterprise sign-off.",
+  "proven_severe": 0,
+  "unconfirmed_severe": 1,
+  "path_to_b": {
+   "target": "B",
+   "finding_ids": [],
+   "effort_days": 0.0
+  }
+ },
+ "counts": {
+  "critical": 0,
+  "high": 0,
+  "medium": 3,
+  "low": 1,
+  "info": 0
+ },
+ "root_causes": [
+  {
+   "id": "A6",
+   "title": "Unbounded cost and abuse",
+   "explanation": "Expensive operations (AI calls, sign-ups, uploads) have no per-user limits: one user can run up the bill or the abuse.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-S10-ed553416"
+   ],
+   "finding_count": 1,
+   "proven_count": 0,
+   "related_gaps": [],
+   "effort_days": 0.5
+  },
+  {
+   "id": "G2",
+   "title": "No supply-chain control",
+   "explanation": "Dependency versions float and there is no bill of materials, so builds can silently change underneath you.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-S5-c05c57f7"
+   ],
+   "finding_count": 1,
+   "proven_count": 1,
+   "related_gaps": [
+    "G2"
+   ],
+   "effort_days": 0.2
+  },
+  {
+   "id": "A3",
+   "title": "Logic duplicated instead of centralised",
+   "explanation": "Validation and error handling are re-implemented per file, so a fix lands in some places and not others.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-S6-6f0fcc8a"
+   ],
+   "finding_count": 1,
+   "proven_count": 0,
+   "related_gaps": [],
+   "effort_days": 0.2
+  },
+  {
+   "id": "A4",
+   "title": "Fail-open error handling and configuration",
+   "explanation": "When something goes wrong or a setting is missing, the code carries on instead of stopping, so controls silently switch off.",
+   "worst_severity": "low",
+   "finding_ids": [
+    "NA-A4-7bc1053a"
+   ],
+   "finding_count": 1,
+   "proven_count": 1,
+   "related_gaps": [],
+   "effort_days": 0.5
+  }
+ ],
+ "findings": [
+  {
+   "rule": "S10.no_rate_limit",
+   "title": "API server has no rate limiting",
+   "severity": "medium",
+   "proof": "likely",
+   "location": {
+    "file": "app/main.py",
+    "line": 12,
+    "endpoint": null
+   },
+   "evidence": "FastAPI app with no limiter middleware.",
+   "impact": "Credential stuffing and scraping go unthrottled.",
+   "fix": "Add per-IP and per-user rate limits on auth and search routes.",
+   "agent_prompt": "In app/main.py, add per-IP and per-user rate limits on auth and search routes. Add a test proving it.",
+   "regression_test": "Regression test for: API server has no rate limiting",
+   "cwe": "CWE-770",
+   "owasp": "A04:2021",
+   "effort_days": 0.5,
+   "root_cause": "A6",
+   "proposed_severity": null,
+   "id": "NA-S10-ed553416",
+   "class": "S10"
+  },
+  {
+   "rule": "S5.unpinned_requirements",
+   "title": "Python dependencies are not pinned",
+   "severity": "medium",
+   "proof": "proven",
+   "location": {
+    "file": "requirements.txt",
+    "line": 1,
+    "endpoint": null
+   },
+   "evidence": "9 of 14 requirements have no version pin.",
+   "impact": "Builds change without a code change.",
+   "fix": "Pin every requirement with hashes (pip-compile).",
+   "agent_prompt": "In requirements.txt, pin every requirement with hashes (pip-compile). Add a test proving it.",
+   "regression_test": "Regression test for: Python dependencies are not pinned",
+   "cwe": "CWE-1104",
+   "owasp": "A06:2021",
+   "effort_days": 0.25,
+   "root_cause": "G2",
+   "proposed_severity": null,
+   "id": "NA-S5-c05c57f7",
+   "class": "S5"
+  },
+  {
+   "rule": "S6.sql_fstring",
+   "title": "SQL built with an f-string from request data",
+   "severity": "medium",
+   "proof": "hypothesis",
+   "location": {
+    "file": "app/reports.py",
+    "line": 58,
+    "endpoint": null
+   },
+   "evidence": "f\"SELECT * FROM invoices WHERE customer = '{customer}'\"",
+   "impact": "Possible SQL injection on the invoice search.",
+   "fix": "Use a bound parameter instead of string formatting.",
+   "agent_prompt": "In app/reports.py, use a bound parameter instead of string formatting. Add a test proving it.",
+   "regression_test": "Regression test for: SQL built with an f-string from request data",
+   "cwe": "CWE-89",
+   "owasp": "A03:2021",
+   "effort_days": 0.25,
+   "root_cause": "A3",
+   "proposed_severity": "high",
+   "id": "NA-S6-6f0fcc8a",
+   "class": "S6"
+  },
+  {
+   "rule": "A4.swallowed_exception",
+   "title": "Exceptions silently swallowed (6 places)",
+   "severity": "low",
+   "proof": "proven",
+   "location": {
+    "file": "app/billing.py",
+    "line": 140,
+    "endpoint": null
+   },
+   "evidence": "`except Exception: pass` around ledger writes.",
+   "impact": "Failed ledger writes go unnoticed.",
+   "fix": "Log and re-raise, or fail the request.",
+   "agent_prompt": "In app/billing.py, log and re-raise, or fail the request. Add a test proving it.",
+   "regression_test": "Regression test for: Exceptions silently swallowed (6 places)",
+   "cwe": "CWE-390",
+   "owasp": "A09:2021",
+   "effort_days": 0.5,
+   "root_cause": "A4",
+   "proposed_severity": null,
+   "id": "NA-A4-7bc1053a",
+   "class": "A4"
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "title": "Threat model / data-flow inventory",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "G2",
+   "title": "SBOM (software bill of materials)",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "G3",
+   "title": "Secrets held in a secret manager",
+   "present": true,
+   "evidence": "Found.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "G4",
+   "title": "Human review gate for sensitive paths (CODEOWNERS)",
+   "present": true,
+   "evidence": "Found.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "G5",
+   "title": "Incident response / security contact",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "A7",
+   "title": "Security observability (audit log of sensitive actions)",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "A8",
+   "title": "Security behaviour covered by tests",
+   "present": true,
+   "evidence": "Found.",
+   "why_it_matters": ""
+  }
+ ],
+ "roadmap": {
+  "30": [
+   "NA-S5-c05c57f7 — Python dependencies are not pinned (~0.25d)"
+  ],
+  "60": [
+   "NA-S10-ed553416 — API server has no rate limiting (~0.5d)",
+   "NA-S6-6f0fcc8a — SQL built with an f-string from request data (~0.25d)"
+  ],
+  "90": [
+   "NA-A4-7bc1053a — Exceptions silently swallowed (6 places) (~0.5d)",
+   "G1 — establish: Threat model / data-flow inventory",
+   "G2 — establish: SBOM (software bill of materials)",
+   "G5 — establish: Incident response / security contact",
+   "A7 — establish: Security observability (audit log of sensitive actions)"
+  ]
+ },
+ "compliance": [
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.16 Monitoring activities",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A4-7bc1053a"
+   ]
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.28 Secure coding",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S5-c05c57f7",
+    "NA-S6-6f0fcc8a"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A03:2021 Injection",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S6-6f0fcc8a"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A04:2021 Insecure Design",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S10-ed553416"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A06:2021 Vulnerable & Outdated Components",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S5-c05c57f7"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A09:2021 Security Logging & Monitoring Failures",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A4-7bc1053a"
+   ]
+  },
+  {
+   "framework": "SOC 2",
+   "control": "A1.1 Capacity",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S10-ed553416"
+   ]
+  },
+  {
+   "framework": "SOC 2",
+   "control": "CC8.1 Change management",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S5-c05c57f7"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A01:2021 Broken Access Control",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "SOC 2",
+   "control": "CC6.1 Logical access",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.3 Information access restriction",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A07:2021 Identification & Authentication Failures",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.5.17 Authentication information",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A05:2021 Security Misconfiguration",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "SOC 2",
+   "control": "CC7.1 Configuration monitoring",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.9 Configuration management",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A08:2021 Software & Data Integrity Failures",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "PCI DSS",
+   "control": "6.2 Bespoke software security",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.5 Secure authentication",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM10:2025 Unbounded Consumption",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.32 Change management",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  }
+ ],
+ "coverage": {
+  "files_scanned": 188,
+  "git_tracked_only": true,
+  "layers_run": [
+   "L1"
+  ],
+  "not_covered": [
+   "L2 reasoning and L3 dynamic probes not run (L1 self-scan)."
+  ]
+ },
+ "strengths": [],
+ "architecture": null,
+ "retest": null
+}

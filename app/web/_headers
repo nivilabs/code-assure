@@ -1,0 +1,32 @@
+# Copied into build/web by `flutter build web`; Cloudflare's static assets
+# read it. Files that decide WHICH app version loads are never cached, so a
+# reload after a deploy always gets the new build. Fonts, CanvasKit and images keep normal caching.
+# Security headers for every path (our own S4.security_headers_missing rule).
+# The CSP is deliberately structural only (no script-src yet): a full policy for
+# Flutter web (CanvasKit from gstatic, wasm, google_fonts) must be verified on the
+# deployed site first.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/main.dart.js
+  Cache-Control: no-cache
+/flutter.js
+  Cache-Control: no-cache
+/flutter_bootstrap.js
+  Cache-Control: no-cache
+/flutter_service_worker.js
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-cache
+/build_stamp.json
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache

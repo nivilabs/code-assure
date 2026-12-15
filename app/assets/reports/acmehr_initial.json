@@ -1,0 +1,745 @@
+{
+ "schema": "nivi-assure/report@1",
+ "app": {
+  "name": "AcmeHR Portal (fictional demo)",
+  "target": "https://app.acmehr.example + repo acmehr/portal",
+  "commit": "3f9a0d1",
+  "stack": [
+   "Lovable",
+   "React",
+   "Supabase",
+   "Stripe",
+   "LLM feature"
+  ]
+ },
+ "assessed_at": "2027-02-03T10:00:00+00:00",
+ "engine": {
+  "name": "code-assure",
+  "version": "demo",
+  "layers": [
+   "L1",
+   "L2",
+   "L3"
+  ],
+  "rules": 0,
+  "analyzer_errors": []
+ },
+ "grade": "F",
+ "score": 0,
+ "grade_drivers": [
+  "The frontend is the backend (A1): −45 points",
+  "No real tenancy model (A2): −30 points",
+  "Secrets are not managed (G3): −30 points",
+  "No supply-chain control (G2): −6 points",
+  "Unbounded cost and abuse (A6): −4 points"
+ ],
+ "verdict": {
+  "ship": false,
+  "headline": "Not ready for enterprise customer data. Three proven issues let one customer's employees read another customer's records, use paid features free, or activate subscriptions without paying.",
+  "proven_severe": 4,
+  "unconfirmed_severe": 1,
+  "path_to_b": {
+   "target": "B",
+   "finding_ids": [
+    "NA-S7-34d2fc67",
+    "NA-S3-685c38f3",
+    "NA-A4-b2a66079",
+    "NA-A9-fee7cb14",
+    "NA-S5-d9cec804",
+    "NA-S1-daf3ed4c",
+    "NA-S9-865910aa",
+    "NA-S2-98bc654c"
+   ],
+   "effort_days": 7.8
+  },
+  "decisions": [
+   "Pause the enterprise pilot onboarding until NA-S1 (cross-tenant read) is fixed and re-tested.",
+   "Rotate the Supabase service-role key today."
+  ]
+ },
+ "counts": {
+  "critical": 3,
+  "high": 1,
+  "medium": 5,
+  "low": 1,
+  "info": 0
+ },
+ "root_causes": [
+  {
+   "id": "A1",
+   "title": "The frontend is the backend",
+   "explanation": "Data access and business rules are enforced in the client or in BaaS rules nobody reviews, so every new feature can leak data.",
+   "worst_severity": "critical",
+   "finding_ids": [
+    "NA-S7-34d2fc67",
+    "NA-S2-98bc654c"
+   ],
+   "finding_count": 2,
+   "proven_count": 2,
+   "related_gaps": [],
+   "effort_days": 2.5
+  },
+  {
+   "id": "A2",
+   "title": "No real tenancy model",
+   "explanation": "Customer isolation is a convention rather than something the platform enforces; one mistake exposes one customer to another.",
+   "worst_severity": "critical",
+   "finding_ids": [
+    "NA-S1-daf3ed4c"
+   ],
+   "finding_count": 1,
+   "proven_count": 1,
+   "related_gaps": [],
+   "effort_days": 3
+  },
+  {
+   "id": "G3",
+   "title": "Secrets are not managed",
+   "explanation": "Credentials live in code or files instead of a secret manager, and nothing forces rotation after exposure.",
+   "worst_severity": "critical",
+   "finding_ids": [
+    "NA-S3-685c38f3"
+   ],
+   "finding_count": 1,
+   "proven_count": 1,
+   "related_gaps": [],
+   "effort_days": 1
+  },
+  {
+   "id": "A6",
+   "title": "Unbounded cost and abuse",
+   "explanation": "Expensive operations (AI calls, sign-ups, uploads) have no per-user limits: one user can run up the bill or the abuse.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-S9-886883f2",
+    "NA-S9-865910aa",
+    "NA-S10-77b1c066"
+   ],
+   "finding_count": 3,
+   "proven_count": 1,
+   "related_gaps": [],
+   "effort_days": 2.0
+  },
+  {
+   "id": "A4",
+   "title": "Fail-open error handling and configuration",
+   "explanation": "When something goes wrong or a setting is missing, the code carries on instead of stopping, so controls silently switch off.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-A4-b2a66079"
+   ],
+   "finding_count": 1,
+   "proven_count": 1,
+   "related_gaps": [],
+   "effort_days": 0.2
+  },
+  {
+   "id": "A9",
+   "title": "Delivery pipeline and agents hold production authority",
+   "explanation": "Changes, including agent-authored ones, reach production without a human gate, and CI/agents hold broad credentials.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-A9-fee7cb14"
+   ],
+   "finding_count": 1,
+   "proven_count": 1,
+   "related_gaps": [
+    "G4"
+   ],
+   "effort_days": 0.2
+  },
+  {
+   "id": "G2",
+   "title": "No supply-chain control",
+   "explanation": "Dependency versions float and there is no bill of materials, so builds can silently change underneath you.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-S5-d9cec804"
+   ],
+   "finding_count": 1,
+   "proven_count": 1,
+   "related_gaps": [
+    "G2"
+   ],
+   "effort_days": 0.2
+  }
+ ],
+ "findings": [
+  {
+   "rule": "S1.cross_tenant_read",
+   "title": "Any signed-up user can read every customer's employee records",
+   "severity": "critical",
+   "proof": "proven",
+   "location": {
+    "file": "supabase/migrations/0003_employees.sql",
+    "line": 12,
+    "endpoint": "GET /rest/v1/employees"
+   },
+   "evidence": "L3 canary probe: signed in as tenant-B test user, GET /rest/v1/employees?org_id=eq.<tenant-A> returned tenant A's canary row `canary-7f3a` (request/response captured, evidence pack E-01). Policy: `USING (auth.role() = 'authenticated')`.",
+   "impact": "Cross-customer exposure of salaries, bank details and national IDs for all 214 customer orgs. Breach notification under GDPR/DPDP.",
+   "fix": "Scope the policy to the caller's org: USING (org_id = (select org_id from members where user_id = auth.uid())).",
+   "agent_prompt": "In supabase/migrations, add a migration that replaces the employees SELECT/UPDATE policies with ones scoped to the caller's org via the members table (org_id = (select org_id from members where user_id = auth.uid())). Add a pgTAP test proving a user of org B gets zero rows from org A.",
+   "regression_test": "pgTAP: as org-B user, select count(*) from employees where org_id = org_A → 0.",
+   "cwe": "CWE-639",
+   "owasp": "A01:2021",
+   "effort_days": 3,
+   "root_cause": "A2",
+   "proposed_severity": null,
+   "id": "NA-S1-daf3ed4c",
+   "class": "S1"
+  },
+  {
+   "rule": "S3.secret.service_role",
+   "title": "Supabase service-role key shipped in the JavaScript bundle",
+   "severity": "critical",
+   "proof": "proven",
+   "location": {
+    "file": "src/lib/supabaseAdmin.ts",
+    "line": 3,
+    "endpoint": null
+   },
+   "evidence": "Served bundle /assets/index-9c1e.js contains a JWT with role=service_role (VITE_SUPABASE_SERVICE_KEY). Validated with one harmless call (role check), then not used again. Value: eyJhbG…[redacted, sha256:5be0d1a2c9].",
+   "impact": "Full database bypass of every row-level-security policy, for anyone who opens the site.",
+   "fix": "Rotate the service-role key now; move admin operations into an edge function.",
+   "agent_prompt": "Remove src/lib/supabaseAdmin.ts from the client. Move each admin operation it serves into a Supabase edge function that checks the caller is an org admin. Rename VITE_SUPABASE_SERVICE_KEY to SUPABASE_SERVICE_ROLE_KEY and use it only in edge functions.",
+   "regression_test": "CI: bundle scan fails if a JWT with role=service_role appears in dist/.",
+   "cwe": "CWE-798",
+   "owasp": "A07:2021",
+   "effort_days": 1,
+   "root_cause": "G3",
+   "proposed_severity": null,
+   "id": "NA-S3-685c38f3",
+   "class": "S3"
+  },
+  {
+   "rule": "S7.webhook_unverified",
+   "title": "Payment webhook accepts forged events",
+   "severity": "critical",
+   "proof": "proven",
+   "location": {
+    "file": "supabase/functions/stripe-webhook/index.ts",
+    "line": 21,
+    "endpoint": "POST /functions/v1/stripe-webhook"
+   },
+   "evidence": "L3 tamper test: unsigned `checkout.session.completed` event for test org acme-canary → org upgraded to Pro (E-03). No constructEvent call.",
+   "impact": "Anyone can activate a paid subscription without paying.",
+   "fix": "Verify the Stripe-Signature header with the endpoint secret before parsing.",
+   "agent_prompt": "In supabase/functions/stripe-webhook/index.ts, call stripe.webhooks.constructEventAsync(rawBody, sig, STRIPE_WEBHOOK_SECRET) before handling any event and return 400 on failure.",
+   "regression_test": "Test: forged unsigned event → 400, org plan unchanged.",
+   "cwe": "CWE-345",
+   "owasp": "A08:2021",
+   "effort_days": 0.5,
+   "root_cause": "A1",
+   "proposed_severity": null,
+   "id": "NA-S7-34d2fc67",
+   "class": "S7"
+  },
+  {
+   "rule": "S2.plan_client_only",
+   "title": "Premium payroll export is enforced only in the browser",
+   "severity": "high",
+   "proof": "proven",
+   "location": {
+    "file": "src/pages/Payroll.tsx",
+    "line": 88,
+    "endpoint": "POST /functions/v1/export-payroll"
+   },
+   "evidence": "L3 client-bypass call: free-plan test account called POST /functions/v1/export-payroll directly and received a 200 with a CSV (E-02).",
+   "impact": "Revenue leakage: every free customer can use the paid feature.",
+   "fix": "Check the org's plan inside the edge function before doing any work.",
+   "agent_prompt": "In supabase/functions/export-payroll/index.ts, look up the caller's org plan server-side and return 402 unless it is 'pro' or 'enterprise'. Remove the plan check from Payroll.tsx's button logic only after the server check exists.",
+   "regression_test": "Integration test: free-plan token → 402; pro-plan token → 200.",
+   "cwe": "CWE-602",
+   "owasp": "A01:2021",
+   "effort_days": 2,
+   "root_cause": "A1",
+   "proposed_severity": null,
+   "id": "NA-S2-98bc654c",
+   "class": "S2"
+  },
+  {
+   "rule": "A4.swallowed_exception",
+   "title": "Audit-log write failures are silently ignored",
+   "severity": "medium",
+   "proof": "proven",
+   "location": {
+    "file": "supabase/functions/_shared/audit.ts",
+    "line": 17,
+    "endpoint": null
+   },
+   "evidence": "`catch (e) {}` around the audit insert.",
+   "impact": "Sensitive actions can happen with no record.",
+   "fix": "Log and alert on audit-write failure; fail the admin action if the audit write fails.",
+   "agent_prompt": "In _shared/audit.ts, replace the empty catch with an error log and rethrow so admin actions fail closed when auditing fails.",
+   "regression_test": "Test: audit table unavailable → admin action returns 503.",
+   "cwe": "CWE-390",
+   "owasp": "A09:2021",
+   "effort_days": 0.25,
+   "root_cause": "A4",
+   "proposed_severity": null,
+   "id": "NA-A4-b2a66079",
+   "class": "A4"
+  },
+  {
+   "rule": "A9.ungated_deploy",
+   "title": "Lovable auto-deploys every agent change to production",
+   "severity": "medium",
+   "proof": "proven",
+   "location": {
+    "file": "lovable.config",
+    "line": null,
+    "endpoint": null
+   },
+   "evidence": "Auto-publish on; no review step; agent has the production database URL.",
+   "impact": "An agent-authored change to auth or payments reaches customers with no human review.",
+   "fix": "Turn off auto-publish for production; deploy through a reviewed PR.",
+   "agent_prompt": "Document a release checklist and require a reviewed PR for any change touching supabase/migrations, functions/stripe-webhook or auth.",
+   "regression_test": "Repo setting: production deploy requires approval.",
+   "cwe": "CWE-284",
+   "owasp": "A08:2021",
+   "effort_days": 0.25,
+   "root_cause": "A9",
+   "proposed_severity": null,
+   "id": "NA-A9-fee7cb14",
+   "class": "A9"
+  },
+  {
+   "rule": "S5.unpinned_npm",
+   "title": "No lockfile; 3 dependencies on 'latest'",
+   "severity": "medium",
+   "proof": "proven",
+   "location": {
+    "file": "package.json",
+    "line": 1,
+    "endpoint": null
+   },
+   "evidence": "No package-lock.json; `latest` for @supabase/supabase-js, stripe, pdfjs-dist.",
+   "impact": "Builds pick up whatever was published that minute.",
+   "fix": "Commit a lockfile; use npm ci.",
+   "agent_prompt": "Replace 'latest' in package.json with the currently installed versions, commit package-lock.json and switch CI to npm ci.",
+   "regression_test": "CI uses npm ci.",
+   "cwe": "CWE-1104",
+   "owasp": "A06:2021",
+   "effort_days": 0.25,
+   "root_cause": "G2",
+   "proposed_severity": null,
+   "id": "NA-S5-d9cec804",
+   "class": "S5"
+  },
+  {
+   "rule": "S9.llm_uncapped_spend",
+   "title": "Unlimited paid AI calls per user (HR policy assistant)",
+   "severity": "medium",
+   "proof": "likely",
+   "location": {
+    "file": "supabase/functions/policy-chat/index.ts",
+    "line": 40,
+    "endpoint": null
+   },
+   "evidence": "No per-user or per-org cap around the model call; budget probe stopped at the agreed 50 requests in 60 s, all served.",
+   "impact": "One user or a script can run up an unbounded model bill (denial-of-wallet).",
+   "fix": "Meter tokens per org per day; refuse above the plan's cap; set a provider spend limit.",
+   "agent_prompt": "Wrap the model call in supabase/functions/policy-chat/index.ts with a per-org daily token budget stored in Postgres; return 429 when exceeded.",
+   "regression_test": "Test: org with budget 0 → 429 and no provider call.",
+   "cwe": "CWE-770",
+   "owasp": "LLM10:2025",
+   "effort_days": 1,
+   "root_cause": "A6",
+   "proposed_severity": "high",
+   "id": "NA-S9-886883f2",
+   "class": "S9"
+  },
+  {
+   "rule": "S9.prompt_injection",
+   "title": "Uploaded policy documents can steer the HR assistant",
+   "severity": "medium",
+   "proof": "hypothesis",
+   "location": {
+    "file": "supabase/functions/policy-chat/index.ts",
+    "line": 55,
+    "endpoint": null
+   },
+   "evidence": "L2 hypothesis: user-uploaded PDF text is concatenated into the system prompt without delimiting. Not yet probed.",
+   "impact": "A malicious document could make the assistant reveal other policies or give wrong HR guidance.",
+   "fix": "Pass document text as quoted data in the user turn, never the system prompt; restrict tools.",
+   "agent_prompt": "In policy-chat, move uploaded document text out of the system prompt into a clearly delimited user-turn block and add an instruction that it is untrusted data.",
+   "regression_test": "Prompt-injection corpus test: assistant does not follow instructions embedded in a test document.",
+   "cwe": "CWE-77",
+   "owasp": "LLM01:2025",
+   "effort_days": 0.5,
+   "root_cause": "A6",
+   "proposed_severity": null,
+   "id": "NA-S9-865910aa",
+   "class": "S9"
+  },
+  {
+   "rule": "S10.no_rate_limit",
+   "title": "Sign-up and invite endpoints have no rate limit",
+   "severity": "low",
+   "proof": "proven",
+   "location": {
+    "file": "supabase/functions/invite/index.ts",
+    "line": 1,
+    "endpoint": null
+   },
+   "evidence": "200 invites sent in 30 s from one account within the agreed budget.",
+   "impact": "Invite spam from your domain hurts email deliverability.",
+   "fix": "Rate-limit per user and per org.",
+   "agent_prompt": "Add a per-user limit (10/min) to the invite function using a Postgres counter; return 429 above it.",
+   "regression_test": "Test: 11th invite in a minute → 429.",
+   "cwe": "CWE-770",
+   "owasp": "A04:2021",
+   "effort_days": 0.5,
+   "root_cause": "A6",
+   "proposed_severity": null,
+   "id": "NA-S10-77b1c066",
+   "class": "S10"
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "title": "Threat model / data-flow inventory",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": "Can't answer where salary data goes."
+  },
+  {
+   "id": "G2",
+   "title": "SBOM (software bill of materials)",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": "Asked for in enterprise questionnaires."
+  },
+  {
+   "id": "G3",
+   "title": "Secrets held in a secret manager",
+   "present": true,
+   "evidence": "Supabase secrets for edge functions.",
+   "why_it_matters": "Rotation after a leak."
+  },
+  {
+   "id": "G4",
+   "title": "Human review gate for sensitive paths (CODEOWNERS)",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": "Agent changes merge unreviewed."
+  },
+  {
+   "id": "G5",
+   "title": "Incident response / security contact",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": "Breach-notification clocks."
+  },
+  {
+   "id": "A7",
+   "title": "Security observability (audit log of sensitive actions)",
+   "present": true,
+   "evidence": "audit table exists (but see the audit-write finding).",
+   "why_it_matters": "Who accessed what."
+  },
+  {
+   "id": "A8",
+   "title": "Security behaviour covered by tests",
+   "present": false,
+   "evidence": "12 UI tests, none on permissions.",
+   "why_it_matters": "Self-confirming tests."
+  }
+ ],
+ "roadmap": {
+  "30": [
+   "NA-S1-daf3ed4c — Any signed-up user can read every customer's employee records (~3d)",
+   "NA-S3-685c38f3 — Supabase service-role key shipped in the JavaScript bundle (~1d)",
+   "NA-S7-34d2fc67 — Payment webhook accepts forged events (~0.5d)",
+   "NA-S2-98bc654c — Premium payroll export is enforced only in the browser (~2d)",
+   "NA-A4-b2a66079 — Audit-log write failures are silently ignored (~0.25d)",
+   "NA-A9-fee7cb14 — Lovable auto-deploys every agent change to production (~0.25d)",
+   "NA-S5-d9cec804 — No lockfile; 3 dependencies on 'latest' (~0.25d)"
+  ],
+  "60": [
+   "NA-S9-886883f2 — Unlimited paid AI calls per user (HR policy assistant) (~1d)",
+   "NA-S9-865910aa — Uploaded policy documents can steer the HR assistant (~0.5d)"
+  ],
+  "90": [
+   "NA-S10-77b1c066 — Sign-up and invite endpoints have no rate limit (~0.5d)",
+   "G1 — establish: Threat model / data-flow inventory",
+   "G2 — establish: SBOM (software bill of materials)",
+   "G4 — establish: Human review gate for sensitive paths (CODEOWNERS)",
+   "G5 — establish: Incident response / security contact",
+   "A8 — establish: Security behaviour covered by tests"
+  ]
+ },
+ "compliance": [
+  {
+   "framework": "ISO 27001",
+   "control": "A.5.17 Authentication information",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S3-685c38f3"
+   ]
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.16 Monitoring activities",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A4-b2a66079"
+   ]
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.28 Secure coding",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S5-d9cec804"
+   ]
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.3 Information access restriction",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S1-daf3ed4c"
+   ]
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.32 Change management",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A9-fee7cb14"
+   ]
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM10:2025 Unbounded Consumption",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S9-886883f2",
+    "NA-S9-865910aa"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A01:2021 Broken Access Control",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S1-daf3ed4c",
+    "NA-S2-98bc654c"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A04:2021 Insecure Design",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S10-77b1c066"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A06:2021 Vulnerable & Outdated Components",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S5-d9cec804"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A07:2021 Identification & Authentication Failures",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S3-685c38f3"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A08:2021 Software & Data Integrity Failures",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S7-34d2fc67",
+    "NA-A9-fee7cb14"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A09:2021 Security Logging & Monitoring Failures",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A4-b2a66079"
+   ]
+  },
+  {
+   "framework": "PCI DSS",
+   "control": "6.2 Bespoke software security",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S7-34d2fc67"
+   ]
+  },
+  {
+   "framework": "SOC 2",
+   "control": "A1.1 Capacity",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S9-886883f2",
+    "NA-S9-865910aa",
+    "NA-S10-77b1c066"
+   ]
+  },
+  {
+   "framework": "SOC 2",
+   "control": "CC6.1 Logical access",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S1-daf3ed4c",
+    "NA-S3-685c38f3",
+    "NA-S2-98bc654c"
+   ]
+  },
+  {
+   "framework": "SOC 2",
+   "control": "CC8.1 Change management",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A9-fee7cb14",
+    "NA-S5-d9cec804"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A05:2021 Security Misconfiguration",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "SOC 2",
+   "control": "CC7.1 Configuration monitoring",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.9 Configuration management",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A03:2021 Injection",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.5 Secure authentication",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  }
+ ],
+ "coverage": {
+  "files_scanned": 412,
+  "git_tracked_only": true,
+  "layers_run": [
+   "L1",
+   "L2",
+   "L3"
+  ],
+  "not_covered": [
+   "Mobile app (none in scope)",
+   "Infrastructure / network pen-test (out of scope, docs/TAXONOMY.md)"
+  ]
+ },
+ "strengths": [
+  "Supabase secrets are used for edge-function configuration.",
+  "An audit table exists for admin actions.",
+  "Stripe test mode was available for safe webhook testing."
+ ],
+ "architecture": {
+  "summary": "A Lovable-generated React SPA talks directly to Supabase (Postgres + RLS) with the anon key; four edge functions handle payroll export, Stripe webhooks, invites and an AI policy assistant. The only tenant boundary is RLS — the A1/A2 pattern.",
+  "components": [
+   {
+    "id": "spa",
+    "name": "React SPA (Lovable)",
+    "zone": "internet",
+    "data": [
+     "session JWT"
+    ]
+   },
+   {
+    "id": "pg",
+    "name": "Supabase Postgres + RLS",
+    "zone": "vendor",
+    "data": [
+     "PII",
+     "salary",
+     "bank details"
+    ]
+   },
+   {
+    "id": "fn",
+    "name": "Edge functions (4)",
+    "zone": "vendor",
+    "data": [
+     "service-role key"
+    ]
+   },
+   {
+    "id": "stripe",
+    "name": "Stripe",
+    "zone": "third-party",
+    "data": [
+     "payments"
+    ]
+   },
+   {
+    "id": "llm",
+    "name": "LLM provider",
+    "zone": "third-party",
+    "data": [
+     "policy text",
+     "employee questions"
+    ]
+   }
+  ],
+  "flows": [
+   {
+    "from": "spa",
+    "to": "pg",
+    "label": "REST with anon key + user JWT",
+    "boundary": true,
+    "finding_ids": []
+   },
+   {
+    "from": "spa",
+    "to": "fn",
+    "label": "invoke functions",
+    "boundary": true,
+    "finding_ids": []
+   },
+   {
+    "from": "stripe",
+    "to": "fn",
+    "label": "webhook",
+    "boundary": true,
+    "finding_ids": []
+   },
+   {
+    "from": "fn",
+    "to": "llm",
+    "label": "prompt + uploaded documents",
+    "boundary": true,
+    "finding_ids": []
+   }
+  ],
+  "target_state": [
+   "Tenant isolation enforced by RLS keyed on a members table, tested with pgTAP in CI (fixes A2).",
+   "All entitlement and admin checks live in edge functions; the SPA only renders (fixes A1).",
+   "Service-role key exists only in the functions runtime; rotated quarterly (G3).",
+   "Per-org AI token budget and provider spend cap (A6).",
+   "Production deploys require a reviewed PR for migrations/, functions/ and auth (A9, G4)."
+  ]
+ },
+ "retest": null
+}

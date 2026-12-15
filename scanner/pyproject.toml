@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "code-assure"
+version = "0.1.0"
+description = "Proof-gated security and architecture assurance for AI-built software: deterministic scanner, grade, reports."
+requires-python = ">=3.10"
+dependencies = []  # stdlib only on purpose: the scanner must not itself be a supply-chain risk (S5)
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.4"]
+
+[project.scripts]
+code-assure = "code_assure.cli:main"
+nivi-assure = "code_assure.cli:main"  # previous name; kept for one release
+
+[tool.setuptools.packages.find]
+include = ["code_assure*"]

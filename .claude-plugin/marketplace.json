@@ -1,0 +1,14 @@
+{
+  "name": "nivilabs",
+  "owner": { "name": "Nivi Labs", "url": "https://github.com/nivilabs" },
+  "metadata": { "description": "Open-source tools from Nivi Labs." },
+  "plugins": [
+    {
+      "name": "code-assure",
+      "source": "./",
+      "description": "Proof-gated security and architecture assurance for AI-built repos: assess, fix as reviewable PRs, compliance mapping.",
+      "version": "0.1.0",
+      "license": "Apache-2.0"
+    }
+  ]
+}

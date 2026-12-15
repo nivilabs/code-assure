@@ -1,0 +1,273 @@
+"""Generate the fictional AcmeHR demo reports bundled in the web app.
+
+AcmeHR is made up (docs/TAXONOMY.md). It shows a full L1+L2+L3 assessment, which
+the real engine does not run yet, so every page of the web app has something
+to show. Run from scanner/:  python tools/make_demo_reports.py
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from code_assure.engine import diff  # noqa: E402
+from code_assure.grade import compliance, grade, path_to, roadmap, verdict  # noqa: E402
+from code_assure.model import Finding, Gap, Location, Report  # noqa: E402
+from code_assure.rootcause import ROOT_CAUSES, assign, cluster  # noqa: E402
+from code_assure.verifier import verify  # noqa: E402
+
+OUT = Path(__file__).resolve().parents[2] / "app" / "assets" / "reports"
+
+
+def F(rule, cls, title, sev, proof, file, line, evidence, impact, fix, prompt, test, cwe, owasp, days, endpoint=None, rc=None):
+    return Finding(rule=rule, cls=cls, title=title, severity=sev, proof=proof,
+                   location=Location(file, line, endpoint), evidence=evidence, impact=impact, fix=fix,
+                   agent_prompt=prompt, regression_test=test, cwe=cwe, owasp=owasp, effort_days=days,
+                   root_cause=rc, fingerprint_basis=title)
+
+
+def findings(fixed: bool) -> list[Finding]:
+    fs = []
+    if not fixed:
+        fs += [
+            F("S1.cross_tenant_read", "S1", "Any signed-up user can read every customer's employee records", "critical", "proven",
+              "supabase/migrations/0003_employees.sql", 12,
+              "L3 canary probe: signed in as tenant-B test user, GET /rest/v1/employees?org_id=eq.<tenant-A> returned tenant A's canary row "
+              "`canary-7f3a` (request/response captured, evidence pack E-01). Policy: `USING (auth.role() = 'authenticated')`.",
+              "Cross-customer exposure of salaries, bank details and national IDs for all 214 customer orgs. Breach notification under GDPR/DPDP.",
+              "Scope the policy to the caller's org: USING (org_id = (select org_id from members where user_id = auth.uid())).",
+              "In supabase/migrations, add a migration that replaces the employees SELECT/UPDATE policies with ones scoped to "
+              "the caller's org via the members table (org_id = (select org_id from members where user_id = auth.uid())). "
+              "Add a pgTAP test proving a user of org B gets zero rows from org A.",
+              "pgTAP: as org-B user, select count(*) from employees where org_id = org_A → 0.", "CWE-639", "A01:2021", 3,
+              endpoint="GET /rest/v1/employees", rc="A2"),
+            F("S2.plan_client_only", "S2", "Premium payroll export is enforced only in the browser", "high", "proven",
+              "src/pages/Payroll.tsx", 88,
+              "L3 client-bypass call: free-plan test account called POST /functions/v1/export-payroll directly and received a 200 with a CSV (E-02).",
+              "Revenue leakage: every free customer can use the paid feature.",
+              "Check the org's plan inside the edge function before doing any work.",
+              "In supabase/functions/export-payroll/index.ts, look up the caller's org plan server-side and return 402 unless it is 'pro' or 'enterprise'. "
+              "Remove the plan check from Payroll.tsx's button logic only after the server check exists.",
+              "Integration test: free-plan token → 402; pro-plan token → 200.", "CWE-602", "A01:2021", 2,
+              endpoint="POST /functions/v1/export-payroll", rc="A1"),
+            F("S7.webhook_unverified", "S7", "Payment webhook accepts forged events", "critical", "proven",
+              "supabase/functions/stripe-webhook/index.ts", 21,
+              "L3 tamper test: unsigned `checkout.session.completed` event for test org acme-canary → org upgraded to Pro (E-03). No constructEvent call.",
+              "Anyone can activate a paid subscription without paying.",
+              "Verify the Stripe-Signature header with the endpoint secret before parsing.",
+              "In supabase/functions/stripe-webhook/index.ts, call stripe.webhooks.constructEventAsync(rawBody, sig, STRIPE_WEBHOOK_SECRET) before "
+              "handling any event and return 400 on failure.",
+              "Test: forged unsigned event → 400, org plan unchanged.", "CWE-345", "A08:2021", 0.5,
+              endpoint="POST /functions/v1/stripe-webhook"),
+            F("S3.secret.service_role", "S3", "Supabase service-role key shipped in the JavaScript bundle", "critical", "proven",
+              "src/lib/supabaseAdmin.ts", 3,
+              "Served bundle /assets/index-9c1e.js contains a JWT with role=service_role (VITE_SUPABASE_SERVICE_KEY). "
+              "Validated with one harmless call (role check), then not used again. Value: eyJhbG…[redacted, sha256:5be0d1a2c9].",
+              "Full database bypass of every row-level-security policy, for anyone who opens the site.",
+              "Rotate the service-role key now; move admin operations into an edge function.",
+              "Remove src/lib/supabaseAdmin.ts from the client. Move each admin operation it serves into a Supabase edge function that checks the caller "
+              "is an org admin. Rename VITE_SUPABASE_SERVICE_KEY to SUPABASE_SERVICE_ROLE_KEY and use it only in edge functions.",
+              "CI: bundle scan fails if a JWT with role=service_role appears in dist/.", "CWE-798", "A07:2021", 1, rc="G3"),
+        ]
+    fs += [
+        F("S9.llm_uncapped_spend", "S9", "Unlimited paid AI calls per user (HR policy assistant)", "high", "likely",
+          "supabase/functions/policy-chat/index.ts", 40,
+          "No per-user or per-org cap around the model call; budget probe stopped at the agreed 50 requests in 60 s, all served.",
+          "One user or a script can run up an unbounded model bill (denial-of-wallet).",
+          "Meter tokens per org per day; refuse above the plan's cap; set a provider spend limit.",
+          "Wrap the model call in supabase/functions/policy-chat/index.ts with a per-org daily token budget stored in Postgres; return 429 when exceeded.",
+          "Test: org with budget 0 → 429 and no provider call.", "CWE-770", "LLM10:2025", 1),
+        F("S9.prompt_injection", "S9", "Uploaded policy documents can steer the HR assistant", "medium", "hypothesis",
+          "supabase/functions/policy-chat/index.ts", 55,
+          "L2 hypothesis: user-uploaded PDF text is concatenated into the system prompt without delimiting. Not yet probed.",
+          "A malicious document could make the assistant reveal other policies or give wrong HR guidance.",
+          "Pass document text as quoted data in the user turn, never the system prompt; restrict tools.",
+          "In policy-chat, move uploaded document text out of the system prompt into a clearly delimited user-turn block and add an instruction that it is untrusted data.",
+          "Prompt-injection corpus test: assistant does not follow instructions embedded in a test document.", "CWE-77", "LLM01:2025", 0.5),
+        F("A4.swallowed_exception", "A4", "Audit-log write failures are silently ignored", "medium", "proven",
+          "supabase/functions/_shared/audit.ts", 17, "`catch (e) {}` around the audit insert.",
+          "Sensitive actions can happen with no record.",
+          "Log and alert on audit-write failure; fail the admin action if the audit write fails.",
+          "In _shared/audit.ts, replace the empty catch with an error log and rethrow so admin actions fail closed when auditing fails.",
+          "Test: audit table unavailable → admin action returns 503.", "CWE-390", "A09:2021", 0.25),
+        F("S5.unpinned_npm", "S5", "No lockfile; 3 dependencies on 'latest'", "medium", "proven",
+          "package.json", 1, "No package-lock.json; `latest` for @supabase/supabase-js, stripe, pdfjs-dist.",
+          "Builds pick up whatever was published that minute.", "Commit a lockfile; use npm ci.",
+          "Replace 'latest' in package.json with the currently installed versions, commit package-lock.json and switch CI to npm ci.",
+          "CI uses npm ci.", "CWE-1104", "A06:2021", 0.25),
+        F("A9.ungated_deploy", "A9", "Lovable auto-deploys every agent change to production", "medium", "proven",
+          "lovable.config", None, "Auto-publish on; no review step; agent has the production database URL.",
+          "An agent-authored change to auth or payments reaches customers with no human review.",
+          "Turn off auto-publish for production; deploy through a reviewed PR.",
+          "Document a release checklist and require a reviewed PR for any change touching supabase/migrations, functions/stripe-webhook or auth.",
+          "Repo setting: production deploy requires approval.", "CWE-284", "A08:2021", 0.25),
+        F("S10.no_rate_limit", "S10", "Sign-up and invite endpoints have no rate limit", "low", "proven",
+          "supabase/functions/invite/index.ts", 1, "200 invites sent in 30 s from one account within the agreed budget.",
+          "Invite spam from your domain hurts email deliverability.", "Rate-limit per user and per org.",
+          "Add a per-user limit (10/min) to the invite function using a Postgres counter; return 429 above it.",
+          "Test: 11th invite in a minute → 429.", "CWE-770", "A04:2021", 0.5),
+    ]
+    return fs
+
+
+def gaps(fixed: bool) -> list[Gap]:
+    return [
+        Gap("G1", "Threat model / data-flow inventory", fixed, "Data-flow inventory written during remediation." if fixed else "None.", "Can't answer where salary data goes."),
+        Gap("G2", "SBOM (software bill of materials)", False, "None.", "Asked for in enterprise questionnaires."),
+        Gap("G3", "Secrets held in a secret manager", True, "Supabase secrets for edge functions.", "Rotation after a leak."),
+        Gap("G4", "Human review gate for sensitive paths (CODEOWNERS)", fixed, "CODEOWNERS on migrations/ and functions/." if fixed else "None.", "Agent changes merge unreviewed."),
+        Gap("G5", "Incident response / security contact", False, "None.", "Breach-notification clocks."),
+        Gap("A7", "Security observability (audit log of sensitive actions)", True, "audit table exists (but see the audit-write finding).", "Who accessed what."),
+        Gap("A8", "Security behaviour covered by tests", fixed, "pgTAP tenant tests added." if fixed else "12 UI tests, none on permissions.", "Self-confirming tests."),
+    ]
+
+
+ARCH = {
+    "summary": ("A Lovable-generated React SPA talks directly to Supabase (Postgres + RLS) with the anon key; four edge functions handle "
+                "payroll export, Stripe webhooks, invites and an AI policy assistant. The only tenant boundary is RLS — the A1/A2 pattern."),
+    "components": [
+        {"id": "spa", "name": "React SPA (Lovable)", "zone": "internet", "data": ["session JWT"]},
+        {"id": "pg", "name": "Supabase Postgres + RLS", "zone": "vendor", "data": ["PII", "salary", "bank details"]},
+        {"id": "fn", "name": "Edge functions (4)", "zone": "vendor", "data": ["service-role key"]},
+        {"id": "stripe", "name": "Stripe", "zone": "third-party", "data": ["payments"]},
+        {"id": "llm", "name": "LLM provider", "zone": "third-party", "data": ["policy text", "employee questions"]},
+    ],
+    "flows": [
+        {"from": "spa", "to": "pg", "label": "REST with anon key + user JWT", "boundary": True, "finding_ids": []},
+        {"from": "spa", "to": "fn", "label": "invoke functions", "boundary": True, "finding_ids": []},
+        {"from": "stripe", "to": "fn", "label": "webhook", "boundary": True, "finding_ids": []},
+        {"from": "fn", "to": "llm", "label": "prompt + uploaded documents", "boundary": True, "finding_ids": []},
+    ],
+    "target_state": [
+        "Tenant isolation enforced by RLS keyed on a members table, tested with pgTAP in CI (fixes A2).",
+        "All entitlement and admin checks live in edge functions; the SPA only renders (fixes A1).",
+        "Service-role key exists only in the functions runtime; rotated quarterly (G3).",
+        "Per-org AI token budget and provider spend cap (A6).",
+        "Production deploys require a reviewed PR for migrations/, functions/ and auth (A9, G4).",
+    ],
+}
+
+
+def build(fixed: bool) -> dict:
+    fs = verify(findings(fixed))
+    assign(fs)
+    gs = gaps(fixed)
+    titles = {g.id: g.title for g in gs} | {k: v[0] for k, v in ROOT_CAUSES.items()}
+    letter, score, drivers = grade(fs, gs, titles)
+    r = Report(
+        app={"name": "AcmeHR Portal (fictional demo)", "target": "https://app.acmehr.example + repo acmehr/portal",
+             "commit": "b7e21c4" if fixed else "3f9a0d1", "stack": ["Lovable", "React", "Supabase", "Stripe", "LLM feature"]},
+        assessed_at="2027-03-01T10:00:00+00:00" if fixed else "2027-02-03T10:00:00+00:00",
+        engine={"name": "code-assure", "version": "demo", "layers": ["L1", "L2", "L3"], "rules": 0, "analyzer_errors": []},
+        findings=fs, gaps=gs,
+        strengths=["Supabase secrets are used for edge-function configuration.", "An audit table exists for admin actions.",
+                   "Stripe test mode was available for safe webhook testing."],
+    )
+    r.root_causes = cluster(fs, gs)
+    r.grade, r.score, r.grade_drivers = letter, score, drivers
+    r.verdict = verdict(fs, letter) | {"path_to_b": path_to("B", fs, gs)}
+    if not fixed:
+        r.verdict["headline"] = ("Not ready for enterprise customer data. Three proven issues let one customer's employees read "
+                                 "another customer's records, use paid features free, or activate subscriptions without paying.")
+        r.verdict["decisions"] = ["Pause the enterprise pilot onboarding until NA-S1 (cross-tenant read) is fixed and re-tested.",
+                                  "Rotate the Supabase service-role key today."]
+    r.roadmap = roadmap(fs, gs)
+    r.compliance = compliance(fs)
+    r.coverage = {"files_scanned": 412, "git_tracked_only": True, "layers_run": ["L1", "L2", "L3"],
+                  "not_covered": ["Mobile app (none in scope)", "Infrastructure / network pen-test (out of scope, docs/TAXONOMY.md)"]}
+    r.architecture = ARCH
+    return r.to_json()
+
+
+# ---------------------------------------------------------------- portfolio
+# Three more fictional apps so the portfolio dashboard has something to show.
+# L1-only, like a first self-scan; every severity still goes through verify().
+
+def _gaps(present: set[str]) -> list[Gap]:
+    spec = [("G1", "Threat model / data-flow inventory"), ("G2", "SBOM (software bill of materials)"),
+            ("G3", "Secrets held in a secret manager"), ("G4", "Human review gate for sensitive paths (CODEOWNERS)"),
+            ("G5", "Incident response / security contact"), ("A7", "Security observability (audit log of sensitive actions)"),
+            ("A8", "Security behaviour covered by tests")]
+    return [Gap(i, t, i in present, "Found." if i in present else "None.", "") for i, t in spec]
+
+
+def small_app(name: str, stack: list[str], commit: str, fs: list[Finding], present: set[str], files: int) -> dict:
+    fs = verify(fs)
+    assign(fs)
+    gs = _gaps(present)
+    titles = {g.id: g.title for g in gs} | {k: v[0] for k, v in ROOT_CAUSES.items()}
+    letter, score, drivers = grade(fs, gs, titles)
+    r = Report(app={"name": f"{name} (fictional demo)", "target": f"repo:{name.lower().split()[0]}", "commit": commit, "stack": stack},
+               assessed_at="2027-02-10T09:00:00+00:00",
+               engine={"name": "code-assure", "version": "demo", "layers": ["L1"], "rules": 0, "analyzer_errors": []},
+               findings=fs, gaps=gs, strengths=[])
+    r.root_causes = cluster(fs, gs)
+    r.grade, r.score, r.grade_drivers = letter, score, drivers
+    r.verdict = verdict(fs, letter) | {"path_to_b": path_to("B", fs, gs)}
+    r.roadmap = roadmap(fs, gs)
+    r.compliance = compliance(fs)
+    r.coverage = {"files_scanned": files, "git_tracked_only": True, "layers_run": ["L1"],
+                  "not_covered": ["L2 reasoning and L3 dynamic probes not run (L1 self-scan)."]}
+    return r.to_json()
+
+
+def _l(rule, cls, title, sev, proof, file, line, evidence, impact, fix, days, cwe="", owasp=""):
+    return F(rule, cls, title, sev, proof, file, line, evidence, impact, fix,
+             f"In {file}, {fix[0].lower()}{fix[1:]} Add a test proving it.", "Regression test for: " + title, cwe, owasp, days)
+
+
+def portfolio() -> dict[str, dict]:
+    ledgerly = small_app("Ledgerly API", ["Python", "FastAPI", "Postgres"], "a41c9e2", [
+        _l("S6.sql_fstring", "S6", "SQL built with an f-string from request data", "high", "hypothesis", "app/reports.py", 58,
+           "f\"SELECT * FROM invoices WHERE customer = '{customer}'\"", "Possible SQL injection on the invoice search.",
+           "Use a bound parameter instead of string formatting.", 0.25, "CWE-89", "A03:2021"),
+        _l("S10.no_rate_limit", "S10", "API server has no rate limiting", "medium", "likely", "app/main.py", 12,
+           "FastAPI app with no limiter middleware.", "Credential stuffing and scraping go unthrottled.",
+           "Add per-IP and per-user rate limits on auth and search routes.", 0.5, "CWE-770", "A04:2021"),
+        _l("S5.unpinned_requirements", "S5", "Python dependencies are not pinned", "medium", "proven", "requirements.txt", 1,
+           "9 of 14 requirements have no version pin.", "Builds change without a code change.",
+           "Pin every requirement with hashes (pip-compile).", 0.25, "CWE-1104", "A06:2021"),
+        _l("A4.swallowed_exception", "A4", "Exceptions silently swallowed (6 places)", "low", "proven", "app/billing.py", 140,
+           "`except Exception: pass` around ledger writes.", "Failed ledger writes go unnoticed.",
+           "Log and re-raise, or fail the request.", 0.5, "CWE-390", "A09:2021"),
+    ], {"G3", "G4", "A8"}, 188)
+    clinicq = small_app("ClinicQ Booking", ["Flutter", "Firebase", "Cloud Functions"], "77be0f3", [
+        _l("S1.firestore_open", "S1", "Firestore rules allow any signed-in user to read all appointments", "high", "likely",
+           "firestore.rules", 9, "`allow read: if request.auth != null;` on /appointments/{id}.",
+           "Any patient account could list every patient's appointments.",
+           "Scope reads to the owning patient and the clinic's staff.", 1, "CWE-639", "A01:2021"),
+        _l("S3.env_file_tracked", "S3", "A .env file with real secret values is committed", "high", "proven", "functions/.env", 3,
+           "SMTP_PASSWORD=Xk9q…[redacted, 18 chars, sha256:0c1d2e3f4a]", "Anyone with repo access can send mail as the clinic.",
+           "Rotate the secret, delete the file from git and load it from Secret Manager.", 0.5, "CWE-798", "A07:2021"),
+        _l("A9.ungated_deploy", "A9", "Every push to main deploys to production with no approval", "medium", "proven",
+           ".github/workflows/deploy.yml", 1, "firebase deploy on push to main; no environment gate.",
+           "An unreviewed agent change reaches patients immediately.", "Require an approval on a production environment.", 0.25,
+           "CWE-284", "A08:2021"),
+        _l("A4.swallowed_exception", "A4", "Exceptions silently swallowed (3 places)", "low", "proven", "lib/booking.dart", 71,
+           "Empty catch around the booking write.", "A failed booking looks successful to the patient.",
+           "Show the error and retry.", 0.25, "CWE-390", "A09:2021"),
+    ], {"G3"}, 264)
+    shoplite = small_app("ShopLite Storefront", ["Next.js", "Stripe", "Vercel"], "5d0e8b1", [
+        _l("A9.actions_unpinned", "A9", "Third-party GitHub Actions not pinned to a commit SHA", "low", "proven",
+           ".github/workflows/ci.yml", 14, "uses: some-org/setup-thing@v3", "A compromised action tag runs in CI.",
+           "Pin each third-party action to a full commit SHA.", 0.25, "CWE-829", "A08:2021"),
+        _l("A9.no_permissions", "A9", "Workflow has no permissions block", "low", "proven", ".github/workflows/ci.yml", 1,
+           "No `permissions:` key; the token gets default write scopes.", "A compromised step can push code.",
+           "Add `permissions: contents: read`.", 0.1, "CWE-250", "A05:2021"),
+    ], {"G1", "G3", "G4", "G5", "A7", "A8"}, 141)
+    return {"portfolio_ledgerly": ledgerly, "portfolio_clinicq": clinicq, "portfolio_shoplite": shoplite}
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    before, after = build(False), build(True)
+    after["retest"] = diff(before, after)
+    (OUT / "acmehr_initial.json").write_text(json.dumps(before, indent=1, ensure_ascii=False), encoding="utf-8")
+    (OUT / "acmehr_retest.json").write_text(json.dumps(after, indent=1, ensure_ascii=False), encoding="utf-8")
+    for key, rep in portfolio().items():
+        (OUT / f"{key}.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(f"{key}: grade {rep['grade']} ({rep['score']})")
+    print(f"initial: grade {before['grade']} ({before['score']}), retest: grade {after['grade']} ({after['score']})")

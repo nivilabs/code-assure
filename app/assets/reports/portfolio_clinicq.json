@@ -1,0 +1,433 @@
+{
+ "schema": "nivi-assure/report@1",
+ "app": {
+  "name": "ClinicQ Booking (fictional demo)",
+  "target": "repo:clinicq",
+  "commit": "77be0f3",
+  "stack": [
+   "Flutter",
+   "Firebase",
+   "Cloud Functions"
+  ]
+ },
+ "assessed_at": "2027-02-10T09:00:00+00:00",
+ "engine": {
+  "name": "code-assure",
+  "version": "demo",
+  "layers": [
+   "L1"
+  ],
+  "rules": 0,
+  "analyzer_errors": []
+ },
+ "grade": "D",
+ "score": 66,
+ "grade_drivers": [
+  "Secrets are not managed (G3): −15 points",
+  "Delivery pipeline and agents hold production authority (A9): −4 points",
+  "The frontend is the backend (A1): −2 points",
+  "Threat model / data-flow inventory (G1): −2 points",
+  "No supply-chain control (G2): −2 points"
+ ],
+ "verdict": {
+  "ship": false,
+  "headline": "Not ready: 1 proven Critical/High issue(s) must be fixed before customer data or launch.",
+  "proven_severe": 1,
+  "unconfirmed_severe": 1,
+  "path_to_b": {
+   "target": "B",
+   "finding_ids": [
+    "NA-S3-fe4bc984"
+   ],
+   "effort_days": 0.5
+  }
+ },
+ "counts": {
+  "critical": 0,
+  "high": 1,
+  "medium": 2,
+  "low": 1,
+  "info": 0
+ },
+ "root_causes": [
+  {
+   "id": "G3",
+   "title": "Secrets are not managed",
+   "explanation": "Credentials live in code or files instead of a secret manager, and nothing forces rotation after exposure.",
+   "worst_severity": "high",
+   "finding_ids": [
+    "NA-S3-fe4bc984"
+   ],
+   "finding_count": 1,
+   "proven_count": 1,
+   "related_gaps": [],
+   "effort_days": 0.5
+  },
+  {
+   "id": "A9",
+   "title": "Delivery pipeline and agents hold production authority",
+   "explanation": "Changes, including agent-authored ones, reach production without a human gate, and CI/agents hold broad credentials.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-A9-d49694c9"
+   ],
+   "finding_count": 1,
+   "proven_count": 1,
+   "related_gaps": [
+    "G4"
+   ],
+   "effort_days": 0.2
+  },
+  {
+   "id": "A1",
+   "title": "The frontend is the backend",
+   "explanation": "Data access and business rules are enforced in the client or in BaaS rules nobody reviews, so every new feature can leak data.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-S1-a762881d"
+   ],
+   "finding_count": 1,
+   "proven_count": 0,
+   "related_gaps": [],
+   "effort_days": 1
+  },
+  {
+   "id": "A4",
+   "title": "Fail-open error handling and configuration",
+   "explanation": "When something goes wrong or a setting is missing, the code carries on instead of stopping, so controls silently switch off.",
+   "worst_severity": "low",
+   "finding_ids": [
+    "NA-A4-17618348"
+   ],
+   "finding_count": 1,
+   "proven_count": 1,
+   "related_gaps": [],
+   "effort_days": 0.2
+  }
+ ],
+ "findings": [
+  {
+   "rule": "S3.env_file_tracked",
+   "title": "A .env file with real secret values is committed",
+   "severity": "high",
+   "proof": "proven",
+   "location": {
+    "file": "functions/.env",
+    "line": 3,
+    "endpoint": null
+   },
+   "evidence": "SMTP_PASSWORD=Xk9q…[redacted, 18 chars, sha256:0c1d2e3f4a]",
+   "impact": "Anyone with repo access can send mail as the clinic.",
+   "fix": "Rotate the secret, delete the file from git and load it from Secret Manager.",
+   "agent_prompt": "In functions/.env, rotate the secret, delete the file from git and load it from Secret Manager. Add a test proving it.",
+   "regression_test": "Regression test for: A .env file with real secret values is committed",
+   "cwe": "CWE-798",
+   "owasp": "A07:2021",
+   "effort_days": 0.5,
+   "root_cause": "G3",
+   "proposed_severity": null,
+   "id": "NA-S3-fe4bc984",
+   "class": "S3"
+  },
+  {
+   "rule": "A9.ungated_deploy",
+   "title": "Every push to main deploys to production with no approval",
+   "severity": "medium",
+   "proof": "proven",
+   "location": {
+    "file": ".github/workflows/deploy.yml",
+    "line": 1,
+    "endpoint": null
+   },
+   "evidence": "firebase deploy on push to main; no environment gate.",
+   "impact": "An unreviewed agent change reaches patients immediately.",
+   "fix": "Require an approval on a production environment.",
+   "agent_prompt": "In .github/workflows/deploy.yml, require an approval on a production environment. Add a test proving it.",
+   "regression_test": "Regression test for: Every push to main deploys to production with no approval",
+   "cwe": "CWE-284",
+   "owasp": "A08:2021",
+   "effort_days": 0.25,
+   "root_cause": "A9",
+   "proposed_severity": null,
+   "id": "NA-A9-d49694c9",
+   "class": "A9"
+  },
+  {
+   "rule": "S1.firestore_open",
+   "title": "Firestore rules allow any signed-in user to read all appointments",
+   "severity": "medium",
+   "proof": "likely",
+   "location": {
+    "file": "firestore.rules",
+    "line": 9,
+    "endpoint": null
+   },
+   "evidence": "`allow read: if request.auth != null;` on /appointments/{id}.",
+   "impact": "Any patient account could list every patient's appointments.",
+   "fix": "Scope reads to the owning patient and the clinic's staff.",
+   "agent_prompt": "In firestore.rules, scope reads to the owning patient and the clinic's staff. Add a test proving it.",
+   "regression_test": "Regression test for: Firestore rules allow any signed-in user to read all appointments",
+   "cwe": "CWE-639",
+   "owasp": "A01:2021",
+   "effort_days": 1,
+   "root_cause": "A1",
+   "proposed_severity": "high",
+   "id": "NA-S1-a762881d",
+   "class": "S1"
+  },
+  {
+   "rule": "A4.swallowed_exception",
+   "title": "Exceptions silently swallowed (3 places)",
+   "severity": "low",
+   "proof": "proven",
+   "location": {
+    "file": "lib/booking.dart",
+    "line": 71,
+    "endpoint": null
+   },
+   "evidence": "Empty catch around the booking write.",
+   "impact": "A failed booking looks successful to the patient.",
+   "fix": "Show the error and retry.",
+   "agent_prompt": "In lib/booking.dart, show the error and retry. Add a test proving it.",
+   "regression_test": "Regression test for: Exceptions silently swallowed (3 places)",
+   "cwe": "CWE-390",
+   "owasp": "A09:2021",
+   "effort_days": 0.25,
+   "root_cause": "A4",
+   "proposed_severity": null,
+   "id": "NA-A4-17618348",
+   "class": "A4"
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "title": "Threat model / data-flow inventory",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "G2",
+   "title": "SBOM (software bill of materials)",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "G3",
+   "title": "Secrets held in a secret manager",
+   "present": true,
+   "evidence": "Found.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "G4",
+   "title": "Human review gate for sensitive paths (CODEOWNERS)",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "G5",
+   "title": "Incident response / security contact",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "A7",
+   "title": "Security observability (audit log of sensitive actions)",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": ""
+  },
+  {
+   "id": "A8",
+   "title": "Security behaviour covered by tests",
+   "present": false,
+   "evidence": "None.",
+   "why_it_matters": ""
+  }
+ ],
+ "roadmap": {
+  "30": [
+   "NA-S3-fe4bc984 — A .env file with real secret values is committed (~0.5d)",
+   "NA-A9-d49694c9 — Every push to main deploys to production with no approval (~0.25d)"
+  ],
+  "60": [
+   "NA-S1-a762881d — Firestore rules allow any signed-in user to read all appointments (~1d)"
+  ],
+  "90": [
+   "NA-A4-17618348 — Exceptions silently swallowed (3 places) (~0.25d)",
+   "G1 — establish: Threat model / data-flow inventory",
+   "G2 — establish: SBOM (software bill of materials)",
+   "G4 — establish: Human review gate for sensitive paths (CODEOWNERS)",
+   "G5 — establish: Incident response / security contact",
+   "A7 — establish: Security observability (audit log of sensitive actions)",
+   "A8 — establish: Security behaviour covered by tests"
+  ]
+ },
+ "compliance": [
+  {
+   "framework": "ISO 27001",
+   "control": "A.5.17 Authentication information",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S3-fe4bc984"
+   ]
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.16 Monitoring activities",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A4-17618348"
+   ]
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.3 Information access restriction",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S1-a762881d"
+   ]
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.32 Change management",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A9-d49694c9"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A01:2021 Broken Access Control",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S1-a762881d"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A07:2021 Identification & Authentication Failures",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S3-fe4bc984"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A08:2021 Software & Data Integrity Failures",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A9-d49694c9"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A09:2021 Security Logging & Monitoring Failures",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A4-17618348"
+   ]
+  },
+  {
+   "framework": "SOC 2",
+   "control": "CC6.1 Logical access",
+   "status": "gap",
+   "finding_ids": [
+    "NA-S3-fe4bc984",
+    "NA-S1-a762881d"
+   ]
+  },
+  {
+   "framework": "SOC 2",
+   "control": "CC8.1 Change management",
+   "status": "gap",
+   "finding_ids": [
+    "NA-A9-d49694c9"
+   ]
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A05:2021 Security Misconfiguration",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "SOC 2",
+   "control": "CC7.1 Configuration monitoring",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.9 Configuration management",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A06:2021 Vulnerable & Outdated Components",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.28 Secure coding",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A03:2021 Injection",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "PCI DSS",
+   "control": "6.2 Bespoke software security",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.5 Secure authentication",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP LLM Top 10",
+   "control": "LLM10:2025 Unbounded Consumption",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "SOC 2",
+   "control": "A1.1 Capacity",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "OWASP Top 10",
+   "control": "A04:2021 Insecure Design",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  }
+ ],
+ "coverage": {
+  "files_scanned": 264,
+  "git_tracked_only": true,
+  "layers_run": [
+   "L1"
+  ],
+  "not_covered": [
+   "L2 reasoning and L3 dynamic probes not run (L1 self-scan)."
+  ]
+ },
+ "strengths": [],
+ "architecture": null,
+ "retest": null
+}

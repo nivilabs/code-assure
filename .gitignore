@@ -1,0 +1,36 @@
+# Assessment output of other repos: a vulnerability map, never commit
+.code-assure/
+.dogfood/
+*.sarif
+!reports/*.sarif
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+
+# Flutter
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/pubspec.lock
+app/**/ephemeral/
+app/ios/Pods/
+app/android/.gradle/
+app/android/local.properties
+*.iml
+.idea/
+
+# Secrets / local
+.env
+.env.*
+*.pem
+*.key
+.wrangler/
+.playwright-mcp/
+.DS_Store
