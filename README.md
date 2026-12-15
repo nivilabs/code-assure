@@ -46,7 +46,7 @@ The `skills/` folders are plain `SKILL.md` files that other agents that read Age
 permissions: { contents: read, security-events: write }
 steps:
   - uses: actions/checkout@<sha>        # pin to a commit SHA
-  - uses: nivilabs/code-assure/action@v0.1.0
+  - uses: nivilabs/code-assure/action@v0.2.0
     with: { fail-on: high }
   - uses: github/codeql-action/upload-sarif@<sha>
     with: { sarif_file: code-assure.sarif }

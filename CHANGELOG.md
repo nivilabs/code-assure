@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (v0.2.0)
+## v0.2.0 (2026-12-15)
 
 ### Added
 - **CI/CD pipeline pack** (`scanner/code_assure/pipeline.py`): script injection from event text into `run:` (High when the trigger runs with secrets), `permissions: write-all`, `workflow_run` jobs consuming artifacts, self-hosted runners reachable from PRs, long-lived cloud keys instead of OIDC, secrets echoed to logs, `curl | sh` in workflows and Dockerfiles, releases without provenance, no Dependabot/Renovate, committed signing keys and keystore passwords.

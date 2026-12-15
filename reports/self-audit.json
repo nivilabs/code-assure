@@ -3,7 +3,7 @@
   "app": {
     "name": "code-assure",
     "target": "repo:code-assure",
-    "commit": "11dfacc",
+    "commit": "3f3050f",
     "stack": [
       "Flutter",
       "Python",
@@ -11,14 +11,14 @@
       "Cloudflare Workers"
     ]
   },
-  "assessed_at": "2026-12-15T19:40:38+00:00",
+  "assessed_at": "2026-12-15T23:07:24+00:00",
   "engine": {
     "name": "code-assure",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "layers": [
       "L1"
     ],
-    "rules": 14,
+    "rules": 16,
     "analyzer_errors": []
   },
   "grade": "A",
@@ -63,7 +63,7 @@
       "id": "G2b",
       "title": "AI provenance (which changes were agent-written)",
       "present": true,
-      "evidence": "1 of the last 1 commits carry an AI Co-Authored-By trailer.",
+      "evidence": "9 of the last 19 commits carry an AI Co-Authored-By trailer.",
       "why_it_matters": "Auditors and acquirers ask which code an agent wrote and who reviewed it."
     },
     {
@@ -98,7 +98,7 @@
       "id": "A8",
       "title": "Security behaviour covered by tests",
       "present": true,
-      "evidence": "4 test file(s), 1 touching auth/permissions/tenancy.",
+      "evidence": "7 test file(s), 1 touching auth/permissions/tenancy.",
       "why_it_matters": "Generated tests that mock everything give coverage without testing any security behaviour."
     }
   ],
@@ -233,10 +233,46 @@
       "control": "A.8.32 Change management",
       "status": "no_l1_findings",
       "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM06:2025 Excessive Agency",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM01:2025 Prompt Injection",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM05:2025 Improper Output Handling",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM03:2025 Supply Chain",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM08:2025 Vector and Embedding Weaknesses",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "OWASP LLM Top 10",
+      "control": "LLM02:2025 Sensitive Information Disclosure",
+      "status": "no_l1_findings",
+      "finding_ids": []
     }
   ],
   "coverage": {
-    "files_scanned": 144,
+    "files_scanned": 155,
     "git_tracked_only": true,
     "layers_run": [
       "L1"
@@ -248,16 +284,49 @@
       "Business-logic hypotheses and architecture reconstruction (L2)",
       "Secrets in served JS bundles and mobile binaries",
       "Full git history secret scan (only .env-style files in history are checked)",
-      "GitHub branch/environment protection and live cloud IAM (needs read-only API access)",
-      "Hosting-provider token policies, unless exported and passed with --posture (Cloudflare today)"
+      "GitHub branch protection, environment reviewers, runner registration and cache scopes (need read-only API access)",
+      "Live cloud IAM (needs an export or read-only API access)",
+      "Hosting-provider token policies, unless exported and passed with --posture (Cloudflare today)",
+      "Known vulnerabilities and registry checks for dependencies (run with --online)"
     ],
-    "posture_sources": []
+    "posture_sources": [],
+    "dependencies": {
+      "total": 3,
+      "direct": 3,
+      "by_ecosystem": {
+        "GitHub Actions": 3
+      },
+      "lockfiles": [],
+      "online": false,
+      "vulnerability_checked": 0,
+      "source_scanned": []
+    }
   },
   "strengths": [
     "Agent prevention rules exist (CLAUDE.md) and include security/mandatory rules.",
     "Stripe webhook signatures are verified somewhere in the codebase.",
     "Server-side Firebase ID-token verification is in place.",
     "Dependabot is configured."
+  ],
+  "subscores": [
+    {
+      "id": "pipeline",
+      "title": "Pipeline",
+      "explanation": "How hard it is to get malicious code to production through CI/CD: injection, triggers, token scope, pinning, cloud keys, deploy gates, release provenance.",
+      "applicable": true,
+      "score": 100,
+      "grade": "A",
+      "finding_ids": []
+    },
+    {
+      "id": "supply_chain",
+      "title": "Supply chain",
+      "explanation": "The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, licences, updates (offline: vulnerability lookup not run).",
+      "applicable": true,
+      "score": 100,
+      "grade": "A",
+      "finding_ids": []
+    }
   ],
   "architecture": null,
   "retest": null
