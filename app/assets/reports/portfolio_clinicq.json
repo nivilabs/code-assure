@@ -439,6 +439,15 @@
    "finding_ids": [
     "NA-A9-d49694c9"
    ]
+  },
+  {
+   "id": "supply_chain",
+   "title": "Supply chain",
+   "explanation": "The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, licences, updates.",
+   "applicable": true,
+   "score": 100,
+   "grade": "A",
+   "finding_ids": []
   }
  ],
  "architecture": null,

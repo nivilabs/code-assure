@@ -30,6 +30,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--previous", help="earlier JSON report of the same app: adds a re-test diff")
     s.add_argument("--posture", action="append", metavar="FILE",
                    help="hosting-provider export to assess too (Cloudflare token JSON or dashboard Token Summary text); repeatable")
+    s.add_argument("--online", action="store_true",
+                   help="also check dependencies against OSV.dev and the public registries "
+                        "(sends package names and versions, never code)")
     s.add_argument("--fail-on", choices=FAIL_LEVELS, help="exit 1 if a finding at or above this severity exists (CI gate)")
     d = sub.add_parser("diff", help="re-test diff between two JSON reports")
     d.add_argument("old")
@@ -60,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(diff(_load(a.old), _load(a.new)), indent=2))
         return 0
 
-    report = assess(a.path, a.name, a.posture).to_json()
+    report = assess(a.path, a.name, a.posture, online=a.online).to_json()
     if a.previous:
         report["retest"] = diff(_load(a.previous), report)
     blob = json.dumps(report, indent=2, ensure_ascii=False)

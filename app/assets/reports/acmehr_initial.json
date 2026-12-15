@@ -31,13 +31,13 @@
   "No real tenancy model (A2): −30 points",
   "Secrets are not managed (G3): −30 points",
   "Delivery pipeline and agents hold production authority (A9): −19 points",
-  "No supply-chain control (G2): −6 points"
+  "No supply-chain control (G2): −8 points"
  ],
  "verdict": {
   "ship": false,
   "headline": "Not ready for enterprise customer data. Three proven issues let one customer's employees read another customer's records, use paid features free, or activate subscriptions without paying.",
   "proven_severe": 5,
-  "unconfirmed_severe": 1,
+  "unconfirmed_severe": 2,
   "path_to_b": {
    "target": "B",
    "finding_ids": [
@@ -48,10 +48,11 @@
     "NA-A9-fee7cb14",
     "NA-S5-d9cec804",
     "NA-S1-daf3ed4c",
+    "NA-S5-ae5c7587",
     "NA-S9-865910aa",
     "NA-S2-98bc654c"
    ],
-   "effort_days": 7.8
+   "effort_days": 8.3
   },
   "decisions": [
    "Pause the enterprise pilot onboarding until NA-S1 (cross-tenant read) is fixed and re-tested.",
@@ -61,7 +62,7 @@
  "counts": {
   "critical": 3,
   "high": 2,
-  "medium": 5,
+  "medium": 6,
   "low": 1,
   "info": 0
  },
@@ -138,6 +139,22 @@
    "effort_days": 2.0
   },
   {
+   "id": "G2",
+   "title": "No supply-chain control",
+   "explanation": "Dependency versions float and there is no bill of materials, so builds can silently change underneath you.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "NA-S5-ae5c7587",
+    "NA-S5-d9cec804"
+   ],
+   "finding_count": 2,
+   "proven_count": 1,
+   "related_gaps": [
+    "G2"
+   ],
+   "effort_days": 0.8
+  },
+  {
    "id": "A4",
    "title": "Fail-open error handling and configuration",
    "explanation": "When something goes wrong or a setting is missing, the code carries on instead of stopping, so controls silently switch off.",
@@ -148,21 +165,6 @@
    "finding_count": 1,
    "proven_count": 1,
    "related_gaps": [],
-   "effort_days": 0.2
-  },
-  {
-   "id": "G2",
-   "title": "No supply-chain control",
-   "explanation": "Dependency versions float and there is no bill of materials, so builds can silently change underneath you.",
-   "worst_severity": "medium",
-   "finding_ids": [
-    "NA-S5-d9cec804"
-   ],
-   "finding_count": 1,
-   "proven_count": 1,
-   "related_gaps": [
-    "G2"
-   ],
    "effort_days": 0.2
   }
  ],
@@ -329,6 +331,29 @@
    "class": "A9"
   },
   {
+   "rule": "S5.dep_known_vuln",
+   "title": "pdfjs-dist 2.16.105 has 1 known vulnerability",
+   "severity": "medium",
+   "proof": "likely",
+   "location": {
+    "file": "package-lock.json",
+    "line": null,
+    "endpoint": null
+   },
+   "evidence": "GHSA-wgrm-67xf-hhpq (CVE-2024-4367): arbitrary JavaScript execution when opening a crafted PDF.",
+   "impact": "The vulnerable version is installed (proven); payslip PDFs uploaded by any tenant are rendered with it, so reaching it is likely.",
+   "fix": "Upgrade pdfjs-dist to 4.2.67 or later, which fixes all of them.",
+   "agent_prompt": "Upgrade pdfjs-dist from 2.16.105 to 4.2.67, regenerate the lockfile and run the tests; set isEvalSupported: false.",
+   "regression_test": "Dependency audit in CI (OSV) fails on pdfjs-dist 2.16.105.",
+   "cwe": "CWE-1395",
+   "owasp": "A06:2021",
+   "effort_days": 0.5,
+   "root_cause": "G2",
+   "proposed_severity": "high",
+   "id": "NA-S5-ae5c7587",
+   "class": "S5"
+  },
+  {
    "rule": "S5.unpinned_npm",
    "title": "No lockfile; 3 dependencies on 'latest'",
    "severity": "medium",
@@ -484,6 +509,7 @@
    "NA-S5-d9cec804 — No lockfile; 3 dependencies on 'latest' (~0.25d)"
   ],
   "60": [
+   "NA-S5-ae5c7587 — pdfjs-dist 2.16.105 has 1 known vulnerability (~0.5d)",
    "NA-S9-886883f2 — Unlimited paid AI calls per user (HR policy assistant) (~1d)",
    "NA-S9-865910aa — Uploaded policy documents can steer the HR assistant (~0.5d)"
   ],
@@ -518,6 +544,7 @@
    "control": "A.8.28 Secure coding",
    "status": "gap",
    "finding_ids": [
+    "NA-S5-ae5c7587",
     "NA-S5-d9cec804"
    ]
   },
@@ -569,6 +596,7 @@
    "control": "A06:2021 Vulnerable & Outdated Components",
    "status": "gap",
    "finding_ids": [
+    "NA-S5-ae5c7587",
     "NA-S5-d9cec804"
    ]
   },
@@ -633,6 +661,7 @@
    "finding_ids": [
     "NA-A9-f3322c27",
     "NA-A9-fee7cb14",
+    "NA-S5-ae5c7587",
     "NA-S5-d9cec804"
    ]
   },
@@ -678,7 +707,22 @@
   "not_covered": [
    "Mobile app (none in scope)",
    "Infrastructure / network pen-test (out of scope, docs/TAXONOMY.md)"
-  ]
+  ],
+  "dependencies": {
+   "total": 684,
+   "direct": 41,
+   "by_ecosystem": {
+    "npm": 671,
+    "GitHub Actions": 9,
+    "Docker": 4
+   },
+   "lockfiles": [
+    "package-lock.json"
+   ],
+   "online": true,
+   "vulnerability_checked": 680,
+   "source_scanned": []
+  }
  },
  "strengths": [
   "Supabase secrets are used for edge-function configuration.",
@@ -696,6 +740,18 @@
    "finding_ids": [
     "NA-A9-f3322c27",
     "NA-A9-fee7cb14"
+   ]
+  },
+  {
+   "id": "supply_chain",
+   "title": "Supply chain",
+   "explanation": "The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, licences, updates.",
+   "applicable": true,
+   "score": 94,
+   "grade": "A",
+   "finding_ids": [
+    "NA-S5-ae5c7587",
+    "NA-S5-d9cec804"
    ]
   }
  ],

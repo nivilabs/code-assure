@@ -49,12 +49,12 @@ def grade(findings: list[Finding], gaps: list[Gap], rc_titles: dict[str, str]) -
 
 
 def subscore(sid: str, title: str, explanation: str, findings: list[Finding], rules: tuple[str, ...],
-             applicable: bool) -> dict:
+             applicable: bool, prefixes: tuple[str, ...] = ()) -> dict:
     """A focused score over one area (e.g. Pipeline), same formula as the main
     grade but over that area's findings only, without governance gaps. It
     explains a part of the grade; it doesn't add to it (those findings already
     count in the main score)."""
-    mine = [f for f in findings if f.rule in rules]
+    mine = [f for f in findings if f.rule in rules or (prefixes and f.rule.startswith(prefixes))]
     letter, score, _ = grade(mine, [], {})
     return {"id": sid, "title": title, "explanation": explanation, "applicable": applicable,
             "score": score if applicable else None, "grade": letter if applicable else None,
