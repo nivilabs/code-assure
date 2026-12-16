@@ -4,6 +4,32 @@
 
 const severities = ['critical', 'high', 'medium', 'low', 'info'];
 
+/// Reader buckets, in display order (scanner/code_assure/context.py).
+const categories = {
+  'trust': 'Trust',
+  'access': 'Access',
+  'secrets': 'Secrets',
+  'supply_chain': 'Supply chain',
+  'pipeline': 'Pipeline',
+  'ai_agents': 'AI agents',
+  'business_logic': 'Business logic',
+  'resilience': 'Resilience',
+  'governance': 'Governance',
+};
+
+const categoryHelp = {
+  'trust': 'Untrusted input reaching code, queries, shells or models.',
+  'access': 'Who can read or change what: authorization, sessions, CORS.',
+  'secrets':
+      'Keys, tokens and passwords: where they live and who can see them.',
+  'supply_chain': 'The code you depend on: packages, actions, images.',
+  'pipeline': 'CI/CD and deploy: permissions, approvals, provenance.',
+  'ai_agents': 'AI agents: tool privileges, approval, sandboxing, MCP.',
+  'business_logic': 'Payments, refunds, entitlements and webhooks.',
+  'resilience': 'Fail-open errors, configuration, limits and cost.',
+  'governance': 'Process and evidence: reviews, response, inventory.',
+};
+
 class AssureReport {
   AssureReport(this.raw);
 
@@ -111,6 +137,22 @@ class Finding {
   String? get owasp => m['owasp']?.toString();
   String get rootCause => m['root_cause']?.toString() ?? '';
   double get effortDays => (m['effort_days'] as num?)?.toDouble() ?? 0;
+
+  /// Reader bucket; reports before v0.3 have none.
+  String get category => m['category']?.toString() ?? '';
+  String get categoryLabel => categories[category] ?? 'Other';
+
+  /// The flagged line number, if any.
+  int? get line => (_map(m['location'])['line'] as num?)?.toInt();
+
+  /// Up to 5 scrubbed lines either side of the finding: (first line number, lines).
+  (int, List<String>)? get context {
+    final c = _map(m['location'])['context'];
+    if (c is! Map) return null;
+    final lines = _strings(c['lines']);
+    final start = (c['start'] as num?)?.toInt();
+    return start == null || lines.isEmpty ? null : (start, lines);
+  }
 
   String get location {
     final l = _map(m['location']);

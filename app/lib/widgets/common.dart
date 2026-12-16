@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../models/report.dart';
 import '../theme/colors.dart';
 
 Color severityColor(String s) => switch (s) {
-      'critical' => const Color(0xFFEF4444),
-      'high' => const Color(0xFFF97316),
-      'medium' => const Color(0xFFEAB308),
-      'low' => const Color(0xFF38BDF8),
-      _ => const Color(0xFF94A3B8),
+      'critical' => AppColors.error,
+      'high' => AppColors.serious,
+      'medium' => AppColors.warn,
+      'low' => AppColors.info,
+      _ => AppColors.neutral,
     };
 
 Color gradeColor(String g) => switch (g) {
-      'A' => const Color(0xFF22C55E),
-      'B' => const Color(0xFF84CC16),
-      'C' => const Color(0xFFEAB308),
-      'D' => const Color(0xFFF97316),
-      _ => const Color(0xFFEF4444),
+      'A' => AppColors.good,
+      'B' => AppColors.goodSoft,
+      'C' => AppColors.warn,
+      'D' => AppColors.serious,
+      _ => AppColors.error,
     };
 
 class GradeBadge extends StatelessWidget {
@@ -74,7 +75,7 @@ class Pill extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.4,
-              color: filled ? Colors.black : color)),
+              color: filled ? AppColors.onFilled : color)),
     );
     return tooltip == null ? w : Tooltip(message: tooltip!, child: w);
   }
@@ -102,9 +103,9 @@ class ProofPill extends StatelessWidget {
   Widget build(BuildContext context) => Pill(
         proof.toUpperCase(),
         color: switch (proof) {
-          'proven' => const Color(0xFF22C55E),
+          'proven' => AppColors.good,
           'likely' => AppColors.purple,
-          _ => const Color(0xFF94A3B8),
+          _ => AppColors.neutral,
         },
         filled: proof == 'proven',
         tooltip: switch (proof) {
@@ -172,7 +173,7 @@ class CopyBlock extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 12),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.35),
+        color: AppColors.codeBg,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.borderCyan),
       ),
@@ -212,4 +213,82 @@ class Bullet extends StatelessWidget {
           Expanded(child: Text(text, style: const TextStyle(height: 1.4))),
         ]),
       );
+}
+
+IconData categoryIcon(String c) => switch (c) {
+      'trust' => Icons.input,
+      'access' => Icons.lock_outline,
+      'secrets' => Icons.key_outlined,
+      'supply_chain' => Icons.inventory_2_outlined,
+      'pipeline' => Icons.rocket_launch_outlined,
+      'ai_agents' => Icons.smart_toy_outlined,
+      'business_logic' => Icons.payments_outlined,
+      'resilience' => Icons.shield_outlined,
+      'governance' => Icons.policy_outlined,
+      _ => Icons.label_outline,
+    };
+
+class CategoryPill extends StatelessWidget {
+  const CategoryPill(this.f, {super.key});
+  final Finding f;
+  @override
+  Widget build(BuildContext context) => Pill(f.categoryLabel.toUpperCase(),
+      color: AppColors.cyan, tooltip: categoryHelp[f.category]);
+}
+
+/// Source lines around a finding, numbered, the flagged line highlighted.
+class CodeContext extends StatelessWidget {
+  const CodeContext(
+      {super.key, required this.start, required this.lines, this.focus});
+  final int start;
+  final List<String> lines;
+  final int? focus;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = '${start + lines.length}'.length;
+    const mono =
+        TextStyle(fontFamily: 'monospace', fontSize: 12.5, height: 1.5);
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.codeBg,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.borderCyan),
+      ),
+      // Rows fill the box (so the highlight spans it) and scroll sideways when long.
+      child: LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: box.maxWidth),
+            child: IntrinsicWidth(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, l) in lines.indexed)
+                      Container(
+                        color: start + i == focus ? AppColors.highlight : null,
+                        padding: const EdgeInsets.only(left: 8, right: 16),
+                        child: Text.rich(TextSpan(children: [
+                          TextSpan(
+                              text: '${'${start + i}'.padLeft(width)}  ',
+                              style:
+                                  mono.copyWith(color: AppColors.textDisabled)),
+                          TextSpan(
+                              text: l.isEmpty ? ' ' : l,
+                              style: mono.copyWith(
+                                  fontWeight: start + i == focus
+                                      ? FontWeight.w700
+                                      : null)),
+                        ])),
+                      ),
+                  ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

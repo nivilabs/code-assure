@@ -112,7 +112,8 @@
    "location": {
     "file": "app/main.py",
     "line": 12,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "FastAPI app with no limiter middleware.",
    "impact": "Credential stuffing and scraping go unthrottled.",
@@ -124,6 +125,7 @@
    "effort_days": 0.5,
    "root_cause": "A6",
    "proposed_severity": null,
+   "category": "resilience",
    "id": "NA-S10-ed553416",
    "class": "S10"
   },
@@ -135,7 +137,8 @@
    "location": {
     "file": "requirements.txt",
     "line": 1,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "9 of 14 requirements have no version pin.",
    "impact": "Builds change without a code change.",
@@ -147,6 +150,7 @@
    "effort_days": 0.25,
    "root_cause": "G2",
    "proposed_severity": null,
+   "category": "supply_chain",
    "id": "NA-S5-c05c57f7",
    "class": "S5"
   },
@@ -158,7 +162,23 @@
    "location": {
     "file": "app/reports.py",
     "line": 58,
-    "endpoint": null
+    "endpoint": null,
+    "context": {
+     "start": 53,
+     "lines": [
+      "@app.get(\"/reports\")",
+      "def reports():",
+      "    clinic = request.args.get(\"clinic\", \"\")",
+      "    month = request.args.get(\"month\", \"\")",
+      "    cur = db.cursor()",
+      "    cur.execute(f\"SELECT * FROM visits WHERE clinic = '{clinic}' AND month = '{month}'\")",
+      "    rows = cur.fetchall()",
+      "    return jsonify(rows)",
+      "",
+      "",
+      ""
+     ]
+    }
    },
    "evidence": "f\"SELECT * FROM invoices WHERE customer = '{customer}'\"",
    "impact": "Possible SQL injection on the invoice search.",
@@ -170,6 +190,7 @@
    "effort_days": 0.25,
    "root_cause": "A3",
    "proposed_severity": "high",
+   "category": "trust",
    "id": "NA-S6-6f0fcc8a",
    "class": "S6"
   },
@@ -181,7 +202,8 @@
    "location": {
     "file": "app/billing.py",
     "line": 140,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "`except Exception: pass` around ledger writes.",
    "impact": "Failed ledger writes go unnoticed.",
@@ -193,6 +215,7 @@
    "effort_days": 0.5,
    "root_cause": "A4",
    "proposed_severity": null,
+   "category": "resilience",
    "id": "NA-A4-7bc1053a",
    "class": "A4"
   }

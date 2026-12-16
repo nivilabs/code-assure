@@ -5,6 +5,7 @@ import '../models/portfolio.dart';
 import '../models/report.dart';
 import '../theme/responsive.dart';
 import '../widgets/common.dart';
+import '../widgets/top_bar.dart';
 import '../widgets/score_help.dart';
 import 'finding_detail.dart';
 import 'report_screen.dart';
@@ -24,21 +25,27 @@ class PortfolioScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = portfolio;
     final compact = isCompact(context);
-    return Scaffold(
+    // Text on this page can be selected and copied.
+    return SelectionArea(
+        child: Scaffold(
       appBar: AppBar(
-        title: Text(title ?? 'Portfolio · ${p.apps} apps',
-            style: const TextStyle(fontWeight: FontWeight.w700)),
-        actions: [
+        titleSpacing: 0,
+        title: TopBarTitle(
+            title: title ?? 'Portfolio',
+            subtitle: '${p.apps} apps · security posture side by side'),
+        actions: topBarActions(context, leading: [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: compact
-                ? const Tooltip(
-                    message: _privacy,
-                    child: Icon(Icons.lock_outline, color: Color(0xFF22C55E)))
-                : const Pill('IN THIS BROWSER ONLY',
-                    color: Color(0xFF22C55E), tooltip: _privacy),
+            padding: const EdgeInsets.only(right: 4),
+            child: Center(
+              child: compact
+                  ? Tooltip(
+                      message: _privacy,
+                      child: Icon(Icons.lock_outline, color: AppColors.good))
+                  : Pill('IN THIS BROWSER ONLY',
+                      color: AppColors.good, tooltip: _privacy),
+            ),
           ),
-        ],
+        ]),
       ),
       body: Align(
         alignment: Alignment.topCenter,
@@ -53,7 +60,7 @@ class PortfolioScreen extends StatelessWidget {
               _RootCauses(p),
               if (p.verifyNext.isNotEmpty) _VerifyNext(p),
               _GapMatrix(p),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 4, bottom: 24),
                 child: Text(
                   'Scores use the same grading as each report (severity × confidence; a proven Critical caps at D). '
@@ -66,7 +73,7 @@ class PortfolioScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -100,9 +107,7 @@ class _Kpis extends StatelessWidget {
           p.provenSevere == 0
               ? Icons.check_circle_outline
               : Icons.error_outline,
-          p.provenSevere == 0
-              ? const Color(0xFF22C55E)
-              : severityColor('critical'),
+          p.provenSevere == 0 ? AppColors.good : severityColor('critical'),
           help: 'proven_severe'),
       _Tile(
           'Verify next',
@@ -161,7 +166,7 @@ class _Tile extends StatelessWidget {
           Expanded(
               child: Text(label,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 12.5, color: AppColors.textSecondary))),
           if (help != null) HelpIcon(help!, size: 14),
         ]),
@@ -173,7 +178,7 @@ class _Tile extends StatelessWidget {
         Text(sub,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 12, color: AppColors.textSecondary, height: 1.3)),
       ]),
     );
@@ -200,7 +205,7 @@ class _AppsTable extends StatelessWidget {
         _AppsHeader(compact: compact),
         for (final r in p.reports) _AppRow(r, p, compact: compact),
         if (!compact)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
             child: Align(
               alignment: Alignment.centerRight,
@@ -242,7 +247,7 @@ class _AppsHeader extends StatelessWidget {
           ];
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: AppColors.borderCyan))),
       child: Row(children: children),
     );
@@ -293,7 +298,7 @@ class _AppRow extends StatelessWidget {
           if (r.assessedAt.length >= 10) r.assessedAt.substring(0, 10),
         ].join(' · '),
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
       ),
     ]);
     return InkWell(
@@ -302,7 +307,7 @@ class _AppRow extends StatelessWidget {
           .push(MaterialPageRoute(builder: (_) => ReportScreen(report: r))),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.borderCyan))),
         child: compact
             ? Row(children: [
@@ -353,11 +358,11 @@ class _AppRow extends StatelessWidget {
                     topRc == null ? 'No root causes' : 'Top: ${topRc.title}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12.5, color: AppColors.textSecondary),
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.textDisabled),
+                Icon(Icons.chevron_right, color: AppColors.textDisabled),
               ]),
       ),
     );
@@ -389,7 +394,7 @@ class _Count extends StatelessWidget {
             style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: n == 0 ? AppColors.textDisabled : Colors.white)),
+                color: n == 0 ? AppColors.textDisabled : AppColors.text)),
       ),
     );
   }
@@ -410,12 +415,12 @@ class _RootCauses extends StatelessWidget {
       title: 'Systemic root causes',
       trailing: isCompact(context)
           ? null
-          : const Text('Fix once, fix everywhere',
+          : Text('Fix once, fix everywhere',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
       child: Column(children: [
         Container(
           padding: const EdgeInsets.only(bottom: 6),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: AppColors.borderCyan))),
           child: const Row(children: [
             Expanded(
@@ -446,7 +451,7 @@ class _RootCauses extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text('${rc.apps.length} of ${p.apps} apps',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 12.5, color: AppColors.textSecondary)),
                       const SizedBox(width: 8),
                       SeverityPill(rc.worst),
@@ -526,8 +531,8 @@ class _GapMatrix extends StatelessWidget {
   Widget build(BuildContext context) {
     final ids = p.gapIds;
     if (ids.isEmpty) return const SizedBox.shrink();
-    const ok = Color(0xFF22C55E);
-    const miss = Color(0xFFEF4444);
+    final ok = AppColors.good;
+    final miss = AppColors.error;
     Widget cell(bool? present) => Tooltip(
           message: present == null
               ? 'Not assessed'
@@ -550,7 +555,7 @@ class _GapMatrix extends StatelessWidget {
         );
     return SectionCard(
       title: 'Governance controls by app',
-      trailing: const Wrap(
+      trailing: Wrap(
           spacing: 10,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
@@ -614,7 +619,6 @@ class _Legend extends StatelessWidget {
         Icon(icon, size: 14, color: color),
         const SizedBox(width: 4),
         Text(label,
-            style:
-                const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
       ]);
 }

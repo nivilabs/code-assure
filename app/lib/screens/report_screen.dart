@@ -6,6 +6,7 @@ import '../models/report.dart';
 import '../theme/responsive.dart';
 import '../widgets/common.dart';
 import '../widgets/score_help.dart';
+import '../widgets/top_bar.dart';
 import 'finding_detail.dart';
 
 /// One report, one tab per reader.
@@ -34,26 +35,17 @@ class ReportScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: 0,
-          title: Row(children: [
-            GradeBadge(report.grade, size: 38),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(report.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 17)),
-                    Text(
-                      '${_date(report.assessedAt)} · ${report.layers.join("+")}'
-                      '${report.commit != null ? " · ${report.commit}" : ""}',
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary),
-                    ),
-                  ]),
-            ),
-          ]),
+          title: TopBarTitle(
+            leading: Tooltip(
+                message:
+                    'Security posture ${report.grade} (${report.score}/100)',
+                child: GradeBadge(report.grade, size: 38)),
+            title: report.name,
+            subtitle: 'Security posture ${report.grade} · ${report.score}/100'
+                ' · ${_date(report.assessedAt)}'
+                '${report.commit != null ? " · ${report.commit}" : ""}',
+          ),
+          actions: topBarActions(context),
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
@@ -81,9 +73,12 @@ class _Page extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 980),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(isCompact(context) ? 12 : 24),
-            child: child,
+          // Text on every tab can be selected and copied.
+          child: SelectionArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(isCompact(context) ? 12 : 24),
+              child: child,
+            ),
           ),
         ),
       );
@@ -101,7 +96,7 @@ class _Executive extends StatelessWidget {
     final p = r.pathToB;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SectionCard(
-        accent: r.ship ? const Color(0xFF22C55E) : const Color(0xFFEF4444),
+        accent: r.ship ? AppColors.good : AppColors.error,
         child: Wrap(
             spacing: 20,
             runSpacing: 16,
@@ -112,7 +107,16 @@ class _Executive extends StatelessWidget {
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => showScoreHelp(context),
-                  child: GradeBadge(r.grade, size: 96, score: r.score),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text('SECURITY POSTURE',
+                        style: TextStyle(
+                            fontSize: 11,
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textSecondary)),
+                    const SizedBox(height: 6),
+                    GradeBadge(r.grade, size: 96, score: r.score),
+                  ]),
                 ),
               ),
               ConstrainedBox(
@@ -121,9 +125,7 @@ class _Executive extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Pill(r.ship ? 'CAN SHIP' : 'NOT READY',
-                          color: r.ship
-                              ? const Color(0xFF22C55E)
-                              : const Color(0xFFEF4444),
+                          color: r.ship ? AppColors.good : AppColors.error,
                           filled: true),
                       const SizedBox(height: 8),
                       Text(r.headline,
@@ -163,8 +165,7 @@ class _Executive extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(f.impact,
-                          style:
-                              const TextStyle(color: AppColors.textSecondary)),
+                          style: TextStyle(color: AppColors.textSecondary)),
                       const SizedBox(height: 6),
                       Wrap(spacing: 6, runSpacing: 4, children: [
                         SeverityPill(f.severity, proposed: f.proposedSeverity),
@@ -174,7 +175,7 @@ class _Executive extends StatelessWidget {
                       ]),
                     ]),
               ),
-              onTap: () => openFinding(context, r, f),
+              onTap: () => openFinding(context, r, f, list: r.topRisks),
             ),
         ]),
       ),
@@ -196,8 +197,7 @@ class _Executive extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final d in r.gradeDrivers)
-            Bullet(d,
-                icon: Icons.trending_down, color: const Color(0xFFF97316)),
+            Bullet(d, icon: Icons.trending_down, color: AppColors.serious),
           if (p.isNotEmpty) ...[
             const Divider(height: 24),
             Text(
@@ -218,12 +218,10 @@ class _Executive extends StatelessWidget {
       if (r.strengths.isNotEmpty)
         SectionCard(
           title: "What's working well",
-          accent: const Color(0xFF22C55E),
+          accent: AppColors.good,
           child: Column(children: [
             for (final s in r.strengths)
-              Bullet(s,
-                  icon: Icons.check_circle_outline,
-                  color: const Color(0xFF22C55E))
+              Bullet(s, icon: Icons.check_circle_outline, color: AppColors.good)
           ]),
         ),
     ]);
@@ -243,7 +241,7 @@ class _RootCauses extends StatelessWidget {
   Widget build(BuildContext context) {
     final rm = r.roadmap;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Padding(
+      Padding(
         padding: EdgeInsets.only(bottom: 12),
         child: Text(
             'Causes over counts: each root cause is a design decision that explains a group of findings.',
@@ -261,8 +259,7 @@ class _RootCauses extends StatelessWidget {
             Text(
                 '${rc.findingIds.length} finding(s) · ${rc.proven} proven · ~${_days(rc.effortDays)} effort'
                 '${rc.relatedGaps.isNotEmpty ? " · related gaps: ${rc.relatedGaps.join(", ")}" : ""}',
-                style: const TextStyle(
-                    color: AppColors.textSecondary, fontSize: 13)),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
             const SizedBox(height: 6),
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final id in rc.findingIds.take(12))
@@ -274,7 +271,12 @@ class _RootCauses extends StatelessWidget {
                       color: severityColor(r.finding(id)?.severity ?? 'info')),
                   onPressed: () {
                     final f = r.finding(id);
-                    if (f != null) openFinding(context, r, f);
+                    if (f != null) {
+                      openFinding(context, r, f, list: [
+                        for (final x in rc.findingIds)
+                          if (r.finding(x) case final Finding y) y
+                      ]);
+                    }
                   },
                 ),
               if (rc.findingIds.length > 12)
@@ -287,7 +289,7 @@ class _RootCauses extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final k in ['30', '60', '90']) ...[
             Text('$k days',
-                style: const TextStyle(
+                style: TextStyle(
                     fontWeight: FontWeight.w700, color: AppColors.cyan)),
             const SizedBox(height: 6),
             if (rm[k]!.isEmpty)
@@ -314,19 +316,48 @@ class _Findings extends StatefulWidget {
 class _FindingsState extends State<_Findings> {
   final Set<String> _sev = {'critical', 'high', 'medium', 'low', 'info'};
   String _proof = 'all';
+  String _cat = 'all';
   String _q = '';
 
   @override
   Widget build(BuildContext context) {
     final all = widget.r.findings;
-    final shown = all.where((f) =>
-        _sev.contains(f.severity) &&
-        (_proof == 'all' || f.proof == _proof) &&
-        (_q.isEmpty ||
-            '${f.title} ${f.location} ${f.id} ${f.cls}'
-                .toLowerCase()
-                .contains(_q)));
+    final shown = all
+        .where((f) =>
+            _sev.contains(f.severity) &&
+            (_proof == 'all' || f.proof == _proof) &&
+            (_cat == 'all' || f.category == _cat) &&
+            (_q.isEmpty ||
+                '${f.title} ${f.location} ${f.id} ${f.cls}'
+                    .toLowerCase()
+                    .contains(_q)))
+        .toList();
+    final byCat = <String, int>{};
+    for (final f in all) {
+      byCat[f.category] = (byCat[f.category] ?? 0) + 1;
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (byCat.keys.any((k) => k.isNotEmpty)) ...[
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          ChoiceChip(
+            label: Text('All (${all.length})'),
+            selected: _cat == 'all',
+            onSelected: (_) => setState(() => _cat = 'all'),
+          ),
+          for (final e in categories.entries)
+            if (byCat[e.key] case final int n)
+              Tooltip(
+                message: categoryHelp[e.key] ?? '',
+                child: ChoiceChip(
+                  avatar: Icon(categoryIcon(e.key), size: 16),
+                  label: Text('${e.value} ($n)'),
+                  selected: _cat == e.key,
+                  onSelected: (_) => setState(() => _cat = e.key),
+                ),
+              ),
+        ]),
+        const SizedBox(height: 10),
+      ],
       TextField(
         decoration: const InputDecoration(
             prefixIcon: Icon(Icons.search),
@@ -366,7 +397,7 @@ class _FindingsState extends State<_Findings> {
               side: BorderSide(
                   color: severityColor(f.severity).withValues(alpha: 0.35))),
           child: ListTile(
-            onTap: () => openFinding(context, widget.r, f),
+            onTap: () => openFinding(context, widget.r, f, list: shown),
             title: Text(f.title,
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Padding(
@@ -378,8 +409,9 @@ class _FindingsState extends State<_Findings> {
                   children: [
                     SeverityPill(f.severity, proposed: f.proposedSeverity),
                     ProofPill(f.proof),
+                    if (f.category.isNotEmpty) CategoryPill(f),
                     Text('${f.id} · ${f.location}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 12, color: AppColors.textSecondary)),
                   ]),
             ),
@@ -408,9 +440,9 @@ class _Architecture extends StatelessWidget {
         .firstWhere((c) => c['id'] == id, orElse: () => {'name': id})['name']
         .toString();
     final zoneColor = {
-      'internet': const Color(0xFFEF4444),
+      'internet': AppColors.error,
       'vendor': AppColors.purple,
-      'third-party': const Color(0xFFEAB308),
+      'third-party': AppColors.warn,
     };
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SectionCard(
@@ -440,7 +472,7 @@ class _Architecture extends StatelessWidget {
                         color: zoneColor[c['zone']] ?? AppColors.cyan),
                     const SizedBox(height: 6),
                     Text('Data: ${(c['data'] as List? ?? []).join(", ")}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 12, color: AppColors.textSecondary)),
                   ]),
             ),
@@ -454,17 +486,16 @@ class _Architecture extends StatelessWidget {
                 icon: f['boundary'] == true
                     ? Icons.shield_outlined
                     : Icons.arrow_forward,
-                color: f['boundary'] == true
-                    ? const Color(0xFFF97316)
-                    : AppColors.cyan),
+                color:
+                    f['boundary'] == true ? AppColors.serious : AppColors.cyan),
         ]),
       ),
       SectionCard(
         title: 'Target-state recommendations',
-        accent: const Color(0xFF22C55E),
+        accent: AppColors.good,
         child: Column(children: [
           for (final s in (a['target_state'] as List? ?? []))
-            Bullet('$s', icon: Icons.check, color: const Color(0xFF22C55E)),
+            Bullet('$s', icon: Icons.check, color: AppColors.good),
         ]),
       ),
     ]);
@@ -490,14 +521,13 @@ class _Governance extends StatelessWidget {
                   g['present'] == true
                       ? Icons.check_circle
                       : Icons.cancel_outlined,
-                  color: g['present'] == true
-                      ? const Color(0xFF22C55E)
-                      : const Color(0xFFEF4444)),
+                  color:
+                      g['present'] == true ? AppColors.good : AppColors.error),
               title: Text('${g['id']} · ${g['title']}'),
               subtitle: Text(
                   '${g['evidence']}\nWhy it matters: ${g['why_it_matters']}',
-                  style: const TextStyle(
-                      color: AppColors.textSecondary, height: 1.4)),
+                  style:
+                      TextStyle(color: AppColors.textSecondary, height: 1.4)),
               isThreeLine: true,
             ),
         ]),
@@ -537,7 +567,7 @@ class _Compliance extends StatelessWidget {
       byFw.putIfAbsent('${c['framework']}', () => []).add(c);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Padding(
+      Padding(
         padding: EdgeInsets.only(bottom: 12),
         child: Text(
             'Control mapping for GRC, auditors and insurers. "No findings" means none in what this assessment covered, '
@@ -557,14 +587,14 @@ class _Compliance extends StatelessWidget {
                         ? Icons.error_outline
                         : Icons.remove_done,
                     color: c['status'] == 'gap'
-                        ? const Color(0xFFF97316)
+                        ? AppColors.serious
                         : AppColors.textDisabled),
                 title: Text('${c['control']}'),
                 trailing: Text(
                     c['status'] == 'gap'
                         ? '${(c['finding_ids'] as List).length} finding(s)'
                         : 'no findings',
-                    style: const TextStyle(color: AppColors.textSecondary)),
+                    style: TextStyle(color: AppColors.textSecondary)),
               ),
           ]),
         ),
@@ -583,20 +613,10 @@ class _Retest extends StatelessWidget {
     List<String> ids(String k) =>
         (d[k] as List? ?? []).map((e) => '$e').toList();
     final groups = [
-      ('Fixed', ids('fixed'), const Color(0xFF22C55E), Icons.check_circle),
-      (
-        'Regressed',
-        ids('regressed'),
-        const Color(0xFFEF4444),
-        Icons.trending_down
-      ),
-      ('New', ids('new'), const Color(0xFFF97316), Icons.fiber_new),
-      (
-        'Still open',
-        ids('still_open'),
-        const Color(0xFFEAB308),
-        Icons.pending_outlined
-      ),
+      ('Fixed', ids('fixed'), AppColors.good, Icons.check_circle),
+      ('Regressed', ids('regressed'), AppColors.error, Icons.trending_down),
+      ('New', ids('new'), AppColors.serious, Icons.fiber_new),
+      ('Still open', ids('still_open'), AppColors.warn, Icons.pending_outlined),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SectionCard(
@@ -649,7 +669,7 @@ class _SubScoreRow extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         sc.applicable
             ? GradeBadge(sc.grade ?? '?', size: 44)
-            : const SizedBox(
+            : SizedBox(
                 width: 44,
                 child: Icon(Icons.remove_circle_outline,
                     color: AppColors.textDisabled)),
@@ -664,17 +684,16 @@ class _SubScoreRow extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Text(sc.explanation,
-                style: const TextStyle(
-                    color: AppColors.textSecondary, height: 1.4)),
+                style: TextStyle(color: AppColors.textSecondary, height: 1.4)),
             if (sc.applicable && fs.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 4),
                 child: Text('No findings in this area.',
-                    style: TextStyle(color: Color(0xFF22C55E))),
+                    style: TextStyle(color: AppColors.good)),
               ),
             for (final f in fs.take(5))
               InkWell(
-                onTap: () => openFinding(context, r, f),
+                onTap: () => openFinding(context, r, f, list: fs.toList()),
                 child: Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Row(children: [
@@ -689,7 +708,7 @@ class _SubScoreRow extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text('+ ${fs.length - 5} more on the Findings tab',
-                    style: const TextStyle(color: AppColors.textSecondary)),
+                    style: TextStyle(color: AppColors.textSecondary)),
               ),
           ]),
         ),

@@ -71,6 +71,22 @@ Checked when a repository contains agents: an LLM SDK or agent framework with to
 | AG10 | Output handling | model output rendered as HTML or interpolated into SQL | LLM05 |
 | AG11 | Agent secrets | credentials in prompts, or literal secrets in MCP config | LLM02 |
 
+## Categories
+
+Every finding also carries a plain-language **category**, so readers can filter by what kind of problem it is. Categories never change severity, proof or the grade. They follow the class, with a few rule-level exceptions where the real story differs: CI script injection is **Trust** (untrusted input), not Pipeline.
+
+| Category | Covers | Classes |
+|---|---|---|
+| Trust | untrusted input reaching code, queries, shells or models | S6, S9; CI script injection, `workflow_run` artifacts, self-hosted runners on PRs |
+| Access | who can read or change what | S1, S2, S8, A1, A2; CORS |
+| Secrets | keys, tokens, passwords | S3, G3; secrets echoed in CI logs |
+| Supply chain | the code you depend on | S5, G2 |
+| Pipeline | CI/CD and deploy authority | A9 |
+| AI agents | agent tools, approval, sandboxing, MCP | AG1–AG11 |
+| Business logic | payments, refunds, entitlements | S7 |
+| Resilience | fail-open errors, configuration, limits, cost | S4, S10, A3–A6 |
+| Governance | process and evidence | A7, A8, G1, G4–G7 |
+
 ## Planned classes
 * **Domain packs:** payments & money handling first, then healthcare, children & education, privacy.
 

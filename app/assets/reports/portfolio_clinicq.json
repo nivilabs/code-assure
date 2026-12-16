@@ -114,7 +114,8 @@
    "location": {
     "file": "functions/.env",
     "line": 3,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "SMTP_PASSWORD=Xk9q…[redacted, 18 chars, sha256:0c1d2e3f4a]",
    "impact": "Anyone with repo access can send mail as the clinic.",
@@ -126,6 +127,7 @@
    "effort_days": 0.5,
    "root_cause": "G3",
    "proposed_severity": null,
+   "category": "secrets",
    "id": "NA-S3-fe4bc984",
    "class": "S3"
   },
@@ -137,7 +139,8 @@
    "location": {
     "file": ".github/workflows/deploy.yml",
     "line": 1,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "firebase deploy on push to main; no environment gate.",
    "impact": "An unreviewed agent change reaches patients immediately.",
@@ -149,6 +152,7 @@
    "effort_days": 0.25,
    "root_cause": "A9",
    "proposed_severity": null,
+   "category": "pipeline",
    "id": "NA-A9-d49694c9",
    "class": "A9"
   },
@@ -160,7 +164,8 @@
    "location": {
     "file": "firestore.rules",
     "line": 9,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "`allow read: if request.auth != null;` on /appointments/{id}.",
    "impact": "Any patient account could list every patient's appointments.",
@@ -172,6 +177,7 @@
    "effort_days": 1,
    "root_cause": "A1",
    "proposed_severity": "high",
+   "category": "access",
    "id": "NA-S1-a762881d",
    "class": "S1"
   },
@@ -183,7 +189,8 @@
    "location": {
     "file": "lib/booking.dart",
     "line": 71,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "Empty catch around the booking write.",
    "impact": "A failed booking looks successful to the patient.",
@@ -195,6 +202,7 @@
    "effort_days": 0.25,
    "root_cause": "A4",
    "proposed_severity": null,
+   "category": "resilience",
    "id": "NA-A4-17618348",
    "class": "A4"
   }

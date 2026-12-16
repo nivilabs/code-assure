@@ -120,7 +120,8 @@
    "location": {
     "file": "supabase/functions/_shared/audit.ts",
     "line": 17,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "`catch (e) {}` around the audit insert.",
    "impact": "Sensitive actions can happen with no record.",
@@ -132,6 +133,7 @@
    "effort_days": 0.25,
    "root_cause": "A4",
    "proposed_severity": null,
+   "category": "resilience",
    "id": "NA-A4-b2a66079",
    "class": "A4"
   },
@@ -143,7 +145,8 @@
    "location": {
     "file": "lovable.config",
     "line": null,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "Auto-publish on; no review step; agent has the production database URL.",
    "impact": "An agent-authored change to auth or payments reaches customers with no human review.",
@@ -155,6 +158,7 @@
    "effort_days": 0.25,
    "root_cause": "A9",
    "proposed_severity": null,
+   "category": "pipeline",
    "id": "NA-A9-fee7cb14",
    "class": "A9"
   },
@@ -166,7 +170,8 @@
    "location": {
     "file": "package.json",
     "line": 1,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "No package-lock.json; `latest` for @supabase/supabase-js, stripe, pdfjs-dist.",
    "impact": "Builds pick up whatever was published that minute.",
@@ -178,6 +183,7 @@
    "effort_days": 0.25,
    "root_cause": "G2",
    "proposed_severity": null,
+   "category": "supply_chain",
    "id": "NA-S5-d9cec804",
    "class": "S5"
   },
@@ -189,7 +195,8 @@
    "location": {
     "file": "supabase/functions/policy-chat/index.ts",
     "line": 40,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "No per-user or per-org cap around the model call; budget probe stopped at the agreed 50 requests in 60 s, all served.",
    "impact": "One user or a script can run up an unbounded model bill (denial-of-wallet).",
@@ -201,6 +208,7 @@
    "effort_days": 1,
    "root_cause": "A6",
    "proposed_severity": "high",
+   "category": "resilience",
    "id": "NA-S9-886883f2",
    "class": "S9"
   },
@@ -212,7 +220,8 @@
    "location": {
     "file": "supabase/functions/policy-chat/index.ts",
     "line": 55,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "L2 hypothesis: user-uploaded PDF text is concatenated into the system prompt without delimiting. Not yet probed.",
    "impact": "A malicious document could make the assistant reveal other policies or give wrong HR guidance.",
@@ -224,6 +233,7 @@
    "effort_days": 0.5,
    "root_cause": "A6",
    "proposed_severity": null,
+   "category": "trust",
    "id": "NA-S9-865910aa",
    "class": "S9"
   },
@@ -235,7 +245,8 @@
    "location": {
     "file": "supabase/functions/invite/index.ts",
     "line": 1,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "200 invites sent in 30 s from one account within the agreed budget.",
    "impact": "Invite spam from your domain hurts email deliverability.",
@@ -247,6 +258,7 @@
    "effort_days": 0.5,
    "root_cause": "A6",
    "proposed_severity": null,
+   "category": "resilience",
    "id": "NA-S10-77b1c066",
    "class": "S10"
   }

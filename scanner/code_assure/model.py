@@ -25,6 +25,7 @@ class Location:
     file: str
     line: int | None = None
     endpoint: str | None = None
+    context: dict[str, Any] | None = None  # {"start": n, "lines": [...]}, scrubbed; set by context.py
 
 
 @dataclass
@@ -45,6 +46,7 @@ class Finding:
     effort_days: float = 0.5
     root_cause: str | None = None  # an A*/G* id, set by rootcause.py
     proposed_severity: str | None = None  # set by verifier when it caps
+    category: str = ""  # reader bucket (Trust, Access...), set by context.py
     fingerprint_basis: str = ""  # stable text used to derive the id
     id: str = ""
 
