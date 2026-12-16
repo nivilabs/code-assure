@@ -3,7 +3,7 @@
   "app": {
     "name": "code-assure",
     "target": "repo:code-assure",
-    "commit": "4666e47",
+    "commit": "47b2d62",
     "stack": [
       "Flutter",
       "Python",
@@ -11,10 +11,10 @@
       "Cloudflare Workers"
     ]
   },
-  "assessed_at": "2026-12-16T19:39:27+00:00",
+  "assessed_at": "2026-12-16T21:00:33+00:00",
   "engine": {
     "name": "code-assure",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "layers": [
       "L1"
     ],
@@ -63,7 +63,7 @@
       "id": "G2b",
       "title": "AI provenance (which changes were agent-written)",
       "present": true,
-      "evidence": "26 of the last 47 commits carry an AI Co-Authored-By trailer.",
+      "evidence": "30 of the last 53 commits carry an AI Co-Authored-By trailer.",
       "why_it_matters": "Auditors and acquirers ask which code an agent wrote and who reviewed it."
     },
     {

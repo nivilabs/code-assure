@@ -1,6 +1,6 @@
 # code-assure: assurance report — grade A (100/100)
 
-Assessed 2026-12-16T19:39:27+00:00 · commit `4666e47` · engine code-assure 0.3.0 (layers: L1) · stack: Flutter, Python, Firebase, Cloudflare Workers
+Assessed 2026-12-16T21:00:33+00:00 · commit `47b2d62` · engine code-assure 0.3.1 (layers: L1) · stack: Flutter, Python, Firebase, Cloudflare Workers
 
 ## Executive brief
 
@@ -39,7 +39,7 @@ Each explains part of the grade; its findings already count once in the main sco
 |---|---|---|---|
 | G1 | Threat model / data-flow inventory | present | Mentioned in docs/SCORING.md |
 | G2 | SBOM (software bill of materials) | present | Found: .github/workflows/release.yml |
-| G2b | AI provenance (which changes were agent-written) | present | 26 of the last 47 commits carry an AI Co-Authored-By trailer. |
+| G2b | AI provenance (which changes were agent-written) | present | 30 of the last 53 commits carry an AI Co-Authored-By trailer. |
 | G3 | Secrets held in a secret manager | present | Secret-manager / CI-secret usage in scanner/code_assure/gaps.py |
 | G4 | Human review gate for sensitive paths (CODEOWNERS) | present | .github/CODEOWNERS |
 | G5 | Incident response / security contact | present | SECURITY.md |

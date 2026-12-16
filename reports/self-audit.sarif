@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "code-assure",
-          "version": "0.3.0",
+          "version": "0.3.1",
           "informationUri": "https://github.com/nivilabs/code-assure",
           "rules": []
         }
