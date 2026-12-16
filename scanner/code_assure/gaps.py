@@ -52,9 +52,12 @@ def check_gaps(repo: Repo) -> tuple[list[Gap], list[str]]:
                     "Procurement and due-diligence questionnaires increasingly ask for one."))
 
     ai, total = _ai_coauthored(repo)
-    gaps.append(Gap("G2b", "AI provenance (which changes were agent-written)", ai > 0,
-                    f"{ai} of the last {total} commits carry an AI Co-Authored-By trailer." if total else "Not a git repository.",
-                    "Auditors and acquirers ask which code an agent wrote and who reviewed it."))
+    # A shallow clone (e.g. a CI checkout of one merge commit) can't show that trailers are missing:
+    # leave G2b unassessed rather than report a gap we can't see (engine notes it as not covered).
+    if not (ai == 0 and repo.is_shallow()):
+        gaps.append(Gap("G2b", "AI provenance (which changes were agent-written)", ai > 0,
+                        f"{ai} of the last {total} commits carry an AI Co-Authored-By trailer." if total else "Not a git repository.",
+                        "Auditors and acquirers ask which code an agent wrote and who reviewed it."))
 
     sm = _grep_any(repo, r"secretmanager|google_secret_manager|aws_secretsmanager|secretsmanager|vault\.|doppler|infisical|secrets\.[A-Z_]+")
     gaps.append(Gap("G3", "Secrets held in a secret manager", bool(sm),

@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 (2026-12-16)
 
 ### Changed
+- **Markdown reports** now list the applicable focus scores (Pipeline, Supply chain, Agentic AI, Payments, Cloud).
+- **Shallow clones no longer lose points for AI provenance.** In a depth-1 checkout (the Action's default) commit trailers can't be seen, so G2b is left unassessed and listed under "not covered" instead of being reported missing.
 - **Viewer on Flutter 3.50** (Dart 3.14). It now needs Flutter 3.47 or later: Material comes from `package:material_ui` (Flutter deprecated `package:flutter/material.dart` in 3.47), `google_fonts` is 9.x and `file_picker` 13.x (static `FilePicker.pickFile()` / `pickFiles()`, data read with `readAsBytes()`). The iOS deployment target is now 14.0. Apps that embed the viewer move their own Material imports the same way.
 - **Finding IDs are now `CA-<class>-<hash>`** (were `NA-…`, from the project's earlier name). The hash is unchanged, so a finding keeps its identity: re-test (`code-assure diff`) treats `NA-S1-1234abcd` and `CA-S1-1234abcd` as the same finding. In GitHub code scanning, SARIF alerts from older scans close once and reopen under the new id.
 

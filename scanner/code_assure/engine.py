@@ -133,6 +133,10 @@ def assess(path: str, name: str | None = None, posture: list[str] | None = None,
         rep.coverage["not_covered"] = rep.coverage["not_covered"] + [
             "Cloud: only the exports you passed were read (" + ", ".join(sorted(cloud_kinds)) + "); resources, "
             "accounts and projects you didn't export, and effective permissions across policies, are not assessed"]
+    if not any(g.id == "G2b" for g in gaps):
+        rep.coverage["not_covered"] = rep.coverage["not_covered"] + [
+            "AI provenance (G2b): this is a shallow clone, so commit trailers can't be checked "
+            "(in CI, check out with fetch-depth: 0)"]
     if not online:
         rep.coverage["not_covered"] = rep.coverage["not_covered"] + [
             "Known vulnerabilities and registry checks for dependencies (run with --online)"]

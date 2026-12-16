@@ -27,7 +27,7 @@
   "Unbounded cost and abuse (A6): −2 points",
   "Threat model / data-flow inventory (G1): −2 points",
   "Incident response / security contact (G5): −2 points",
-  "Security observability (audit log of sensitive actions) (A7): −2 points"
+  "No security observability (A7): −2 points"
  ],
  "verdict": {
   "ship": true,
@@ -426,6 +426,18 @@
   {
    "framework": "OWASP LLM Top 10",
    "control": "LLM10:2025 Unbounded Consumption",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "SOC 2",
+   "control": "CC7.2 System monitoring",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.15 Logging",
    "status": "no_l1_findings",
    "finding_ids": []
   },
