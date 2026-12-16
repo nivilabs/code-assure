@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import __version__
 from . import hosting  # noqa: F401  (registers the hosting_config rule)
-from . import agentic, context, deps, payments, pipeline  # noqa: F401  (packs register their rules)
+from . import agentic, cloud, context, deps, payments, pipeline  # noqa: F401  (packs register their rules)
 from .gaps import check_gaps
 from .grade import compliance, grade, path_to, roadmap, subscore, verdict
 from .model import Report, canonical_id
@@ -29,7 +29,8 @@ NOT_COVERED_BY_L1 = [
     "Secrets in served JS bundles and mobile binaries",
     "Full git history secret scan (only .env-style files in history are checked)",
     "GitHub branch protection, environment reviewers, runner registration and cache scopes (need read-only API access)",
-    "Live cloud IAM (needs an export or read-only API access)",
+    "Live cloud IAM, network and logging, unless exported and passed with --posture (GCP, AWS, Azure: "
+    "docs/CLOUD_POSTURE.md)",
     "Hosting-provider token policies, unless exported and passed with --posture (Cloudflare today)",
 ]
 
@@ -53,10 +54,15 @@ def assess(path: str, name: str | None = None, posture: list[str] | None = None,
             raw.extend(t2)
         except Exception:
             errors.append(f"dependency audit (online): {traceback.format_exc(limit=1).strip().splitlines()[-1]}")
+    cloud_kinds: set[str] = set()
     for src in posture or []:
         try:
             with open(src, encoding="utf-8") as fh:
-                raw.extend(hosting.posture_findings(Path(src).name, fh.read()))
+                text = fh.read()
+            raw.extend(hosting.posture_findings(Path(src).name, text))
+            data = cloud.parse(text)
+            if data is not None and cloud.detect(data):
+                cloud_kinds.add(cloud.detect(data))
         except Exception:
             errors.append(f"posture {Path(src).name}: {traceback.format_exc(limit=1).strip().splitlines()[-1]}")
     for r in RULES:
@@ -108,6 +114,13 @@ def assess(path: str, name: str | None = None, posture: list[str] | None = None,
             "How safely the product takes money (" + ", ".join(pay["providers"]) + "): webhook signatures and replays, "
             "server-side amounts, idempotency, money types, card data and PCI scope, secrets kept off the client.",
             findings, (), True, prefixes=payments.PAYMENTS_PREFIX))
+    if cloud_kinds:
+        providers = sorted({k.split("_")[0] for k in cloud_kinds}, key=["gcp", "aws", "azure"].index)
+        rep.subscores.append(subscore(
+            "cloud", "Cloud",
+            "How the cloud account is set up (" + ", ".join(p.upper() if p != "azure" else "Azure" for p in providers)
+            + ", from your exports): admin identities, role trust, public storage, open ports, long-lived keys, "
+            "audit logs.", findings, cloud.CLOUD_RULES, True))
     rep.coverage = {"files_scanned": len(repo.files), "git_tracked_only": repo.is_git,
                     "layers_run": ["L1"], "not_covered": NOT_COVERED_BY_L1,
                     "posture_sources": [Path(p).name for p in posture or []],
@@ -116,6 +129,10 @@ def assess(path: str, name: str | None = None, posture: list[str] | None = None,
         rep.coverage["not_covered"] = rep.coverage["not_covered"] + [
             "Payments: ledger invariants, reconciliation and separation of duties need runtime data; the PCI scope "
             "item is an estimate for your QSA, not a PCI DSS assessment"]
+    if cloud_kinds:
+        rep.coverage["not_covered"] = rep.coverage["not_covered"] + [
+            "Cloud: only the exports you passed were read (" + ", ".join(sorted(cloud_kinds)) + "); resources, "
+            "accounts and projects you didn't export, and effective permissions across policies, are not assessed"]
     if not online:
         rep.coverage["not_covered"] = rep.coverage["not_covered"] + [
             "Known vulnerabilities and registry checks for dependencies (run with --online)"]

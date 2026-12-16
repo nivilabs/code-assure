@@ -3,9 +3,9 @@
 ```mermaid
 flowchart LR
   R[(Git repository<br/>tracked files only)] --> L1
-  X[(Owner exports<br/>e.g. Cloudflare token summary)] --> L1
+  X[(Owner exports<br/>Cloudflare token summary,<br/>GCP / AWS / Azure CLI JSON)] --> L1
   subgraph ENGINE["scanner/code_assure (Python, stdlib only)"]
-    L1["L1 rules<br/>rules.py · hosting.py · pipeline.py · deps.py · gaps.py"] --> V["verifier.py<br/>proof gate + stable IDs"]
+    L1["L1 rules<br/>rules.py · hosting.py · cloud.py · pipeline.py · deps.py · gaps.py"] --> V["verifier.py<br/>proof gate + stable IDs"]
     V --> RC["rootcause.py<br/>cluster by cause"]
     RC --> G["grade.py<br/>score · grade · verdict · roadmap · compliance"]
   end

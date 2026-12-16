@@ -115,6 +115,7 @@ CONTROLS = {
     "S8": [("OWASP Top 10", "A07:2021 Identification & Authentication Failures"), ("ISO 27001", "A.8.5 Secure authentication")],
     "S9": [("OWASP LLM Top 10", "LLM10:2025 Unbounded Consumption"), ("SOC 2", "A1.1 Capacity")],
     "S10": [("OWASP Top 10", "A04:2021 Insecure Design"), ("SOC 2", "A1.1 Capacity")],
+    "A7": [("OWASP Top 10", "A09:2021 Security Logging & Monitoring Failures"), ("SOC 2", "CC7.2 System monitoring"), ("ISO 27001", "A.8.15 Logging")],
     "A4": [("OWASP Top 10", "A09:2021 Security Logging & Monitoring Failures"), ("ISO 27001", "A.8.16 Monitoring activities")],
     "A9": [("OWASP Top 10", "A08:2021 Software & Data Integrity Failures"), ("SOC 2", "CC8.1 Change management"), ("ISO 27001", "A.8.32 Change management")],
     # Agentic controls (docs/TAXONOMY.md AG1-AG11) map to the OWASP Top 10 for LLM Applications 2025.

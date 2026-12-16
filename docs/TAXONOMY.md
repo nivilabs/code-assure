@@ -87,6 +87,22 @@ Checked when the code imports a payment provider SDK (Stripe, PayPal, Razorpay, 
 | `S7.float_money` | money columns stored as float/double (SQL, Prisma, Django, SQLAlchemy) | proven | low |
 | `S7.pci_scope` | estimated SAQ type: A (hosted checkout or fields) or D (card data in your code) | likely | info (no points) |
 
+## Cloud posture (from owner exports)
+
+Checked when you pass GCP, AWS or Azure CLI exports with `--posture` ([CLOUD_POSTURE.md](CLOUD_POSTURE.md) lists the commands). Each file is recognised from its shape; code-assure never calls a cloud API or sees key material. They produce the **Cloud** focus score and count in the main grade. What an export says is a configuration fact, so most rules are proven at Medium or below. Only trust policies that let outsiders in are proven High, because the export itself shows the way in.
+
+| Rule | What it finds | Providers | Proof | Severity |
+|---|---|---|---|---|
+| `A9.cloud_trust_anyone` | an IAM role any AWS account can assume (Principal `*`, no condition) | AWS | proven | high |
+| `A9.cloud_oidc_any_repo` | a role trusting GitHub's OIDC provider without pinning the `sub` claim to your repository | AWS | proven | high |
+| `S1.cloud_public_access` | storage or a project granted to everyone (`allUsers`, Principal `*`) | GCP, AWS | likely | high (capped: whether the data is private isn't proven) |
+| `A9.cloud_admin_identity` | a service identity (or IAM user/role/group) with admin over the whole project, subscription or account | GCP, AWS, Azure | proven | medium |
+| `S4.cloud_open_port` | SSH, RDP, database or all ports open to `0.0.0.0/0` / `Internet` | GCP, AWS, Azure | proven | medium |
+| `S4.cloud_storage_public_allowed` | account-level public-access protection off (S3 Block Public Access, Azure `allowBlobPublicAccess`) | AWS, Azure | likely | medium |
+| `S4.cloud_storage_weak_transport` | storage that accepts plain HTTP or TLS below 1.2 | Azure | proven | low |
+| `G3.cloud_long_lived_key` | non-expiring service-account keys, access keys older than 90 days, client secrets valid over a year | GCP, AWS, Azure | proven | low |
+| `A7.cloud_audit_logging` | no CloudTrail trail or none multi-region; GCP Data Access logs off | GCP, AWS | proven / likely | low |
+
 ## Categories
 
 Every finding also carries a plain-language **category**, so readers can filter by what kind of problem it is. Categories never change severity, proof or the grade. They follow the class, with a few rule-level exceptions where the real story differs: CI script injection is **Trust** (untrusted input), not Pipeline.

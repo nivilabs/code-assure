@@ -22,7 +22,9 @@ inputs:
     description: "'true' to check dependencies against OSV.dev and the public registries (sends package names and versions, never code)."
     default: "false"
   posture:
-    description: Optional hosting-provider export (e.g. Cloudflare token summary) to assess too.
+    description: >-
+      Optional hosting or cloud exports to assess too, one path per line: a Cloudflare token summary, or GCP / AWS /
+      Azure CLI JSON (docs/CLOUD_POSTURE.md). Never commit key material; these files hold names and policies only.
     default: ""
   comment:
     description: >-
@@ -100,7 +102,7 @@ runs:
       run: |
         args=(scan "$IN_PATH" -o "$IN_REPORT" --sarif "$IN_SARIF" --md code-assure.md)
         [ -f "$RUNNER_TEMP/code-assure-base.json" ] && args+=(--previous "$RUNNER_TEMP/code-assure-base.json")
-        [ -n "$IN_POSTURE" ] && args+=(--posture "$IN_POSTURE")
+        while IFS= read -r p; do [ -n "$p" ] && args+=(--posture "$p"); done <<< "$IN_POSTURE"
         [ -n "$IN_FAIL_ON" ] && args+=(--fail-on "$IN_FAIL_ON")
         [ "$IN_ONLINE" = "true" ] && args+=(--online)
         set +e

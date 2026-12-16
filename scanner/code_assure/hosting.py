@@ -7,9 +7,10 @@ Two halves:
   ``vercel.json``, ``netlify.toml``) and Terraform (Cloudflare API tokens,
   GCP IAM, AWS IAM).
 * ``posture_findings`` — reads an *export* of hosting-provider settings that
-  the customer produced themselves (today: Cloudflare API-token policies, as
-  the API's JSON or the dashboard's "Token Summary" text). We never receive or
-  handle a token value, only its permission list.
+  the customer produced themselves: Cloudflare API-token policies (the API's
+  JSON or the dashboard's "Token Summary" text) here, and GCP / AWS / Azure
+  CLI exports in cloud.py. We never receive or handle a token value, only its
+  permission list.
 
 Over-privilege is a fact about configuration, not an exploit: it is reported
 as PROVEN (the export says so) at Medium, so it shapes the grade without
@@ -22,6 +23,8 @@ from __future__ import annotations
 import json
 import re
 
+from . import cloud
+from .cloud import GCP_ADMIN_ROLES
 from .model import HYPOTHESIS, LIKELY, PROVEN, Finding, Location
 from .repo import Repo, line_of
 from .rules import rule
@@ -35,8 +38,6 @@ SEC_HEADERS = {
     "Strict-Transport-Security": ("strict-transport-security",),
 }
 
-GCP_ADMIN_ROLES = ("roles/owner", "roles/editor", "roles/iam.serviceAccountTokenCreator", "roles/iam.serviceAccountUser",
-                   "roles/resourcemanager.projectIamAdmin", "roles/iam.securityAdmin", "roles/iam.serviceAccountKeyAdmin")
 PUBLIC_MEMBERS = re.compile(r"\"(allUsers|allAuthenticatedUsers)\"")
 # Public invocation of an API or site is normal; public read of data is not.
 PUBLIC_OK = re.compile(r"roles/(run|cloudfunctions)\.invoker")
@@ -316,7 +317,11 @@ def _cf_from_summary(s: str) -> CfToken:
 
 
 def posture_findings(source: str, text: str) -> list[Finding]:
-    """Findings from a provider export. ``source`` names the file for the report."""
+    """Findings from a provider export. ``source`` names the file for the report.
+    GCP, AWS and Azure JSON exports go to cloud.py (recognised by shape); anything else is read as Cloudflare."""
+    data = cloud.parse(text)
+    if data is not None and cloud.detect(data):
+        return cloud.findings(source, data)
     out: list[Finding] = []
     for tok in parse_cloudflare(text):
         if tok.active:
