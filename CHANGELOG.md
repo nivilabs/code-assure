@@ -3,6 +3,17 @@
 ## Unreleased
 
 ### Added
+- **Categories:** each finding has a `category` (Trust, Access, Secrets, Supply chain, Pipeline, AI agents, Business logic, Resilience, Governance) for filtering.
+- **Code context:** `location.context` holds up to 5 lines either side of a finding. Lines are scrubbed of anything credential-shaped, and secret findings carry none.
+- **Viewer:**
+  - A top bar on every screen: product, report and security posture, a **Samples** menu, a light/dark switch, and About.
+  - Category filter chips on the Findings tab.
+  - Previous/next on the finding detail, with arrow keys too, following the list you came from.
+  - Code context with the flagged line highlighted.
+  - Selectable text everywhere.
+  - Light theme.
+  - A "What this site is" panel that states plainly what the scanner does and doesn't do (it reads files only; it is not a penetration test).
+  - Clearer home actions: **Open a report** and **Compare apps**.
 - **MCP server** (`code-assure-mcp`, stdio, stdlib only): read-only tools `assess_repo`, `list_findings`, `explain_finding`, `explain_score`, `assess_posture`, `portfolio`, and `render_report`, which writes only into the assessed repo's self-ignoring `.code-assure/` folder. Results mark quoted evidence as untrusted data; unknown arguments are rejected; tool calls are logged to stderr.
 
 ## v0.2.0 (2026-12-15)

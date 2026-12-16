@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import __version__
 from . import hosting  # noqa: F401  (registers the hosting_config rule)
-from . import agentic, deps, pipeline  # noqa: F401  (agentic/pipeline register their rules)
+from . import agentic, context, deps, pipeline  # noqa: F401  (agentic/pipeline register their rules)
 from .gaps import check_gaps
 from .grade import compliance, grade, path_to, roadmap, subscore, verdict
 from .model import Report
@@ -66,6 +66,7 @@ def assess(path: str, name: str | None = None, posture: list[str] | None = None,
             errors.append(f"{r.__name__}: {traceback.format_exc(limit=1).strip().splitlines()[-1]}")
     findings = verify(raw)
     assign(findings)
+    context.add(repo, findings)
     gaps, strengths = check_gaps(repo)
     titles = {g.id: g.title for g in gaps} | {k: v[0] for k, v in ROOT_CAUSES.items()}
     letter, score, drivers = grade(findings, gaps, titles)

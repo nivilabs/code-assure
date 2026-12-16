@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from code_assure.context import category  # noqa: E402
 from code_assure.engine import diff  # noqa: E402
 from code_assure.grade import compliance, grade, path_to, roadmap, subscore, verdict  # noqa: E402
 from code_assure.model import Finding, Gap, Location, Report  # noqa: E402
@@ -28,6 +29,39 @@ def F(rule, cls, title, sev, proof, file, line, evidence, impact, fix, prompt, t
                    location=Location(file, line, endpoint), evidence=evidence, impact=impact, fix=fix,
                    agent_prompt=prompt, regression_test=test, cwe=cwe, owasp=owasp, effort_days=days,
                    root_cause=rc, fingerprint_basis=title)
+
+
+# Fictional code around a few demo findings, so the viewer shows code in context.
+DEMO_CONTEXT = {
+    "A9.script_injection": (13, [
+        "on:", "  issues:", "    types: [opened]", "jobs:", "  triage:",
+        "    runs-on: ubuntu-latest", "    permissions:", "      issues: write", "    steps:",
+        "      - run: |",
+        "          echo \"New issue: ${{ github.event.issue.title }}\"",
+        "          ./scripts/label.sh", ""]),
+    "S1.cross_tenant_read": (7, [
+        "create table employees (", "  id uuid primary key default gen_random_uuid(),",
+        "  org_id uuid not null references orgs(id),", "  name text not null,", ");",
+        "alter table employees enable row level security;",
+        "create policy \"employees_read\" on employees for select",
+        "  using (auth.role() = 'authenticated');", "", "create policy \"employees_write\" on employees for insert",
+        "  with check (org_id = (select org_id from profiles where id = auth.uid()));"]),
+    "S6.sql_fstring": (53, [
+        "@app.get(\"/reports\")", "def reports():", "    clinic = request.args.get(\"clinic\", \"\")",
+        "    month = request.args.get(\"month\", \"\")", "    cur = db.cursor()",
+        "    cur.execute(f\"SELECT * FROM visits WHERE clinic = '{clinic}' AND month = '{month}'\")",
+        "    rows = cur.fetchall()", "    return jsonify(rows)", "", "", ""]),
+}
+
+
+def _reader_aids(fs: list[Finding]) -> None:
+    """What context.add() does for a real scan: categories, plus the fictional code above."""
+    for f in fs:
+        f.category = category(f)
+        if f.rule in DEMO_CONTEXT:
+            start, lines = DEMO_CONTEXT[f.rule]
+            f.location.line = start + next(i for i, x in enumerate(lines) if any(k in x for k in ("${{", "using (", "execute(f")))
+            f.location.context = {"start": start, "lines": lines}
 
 
 def findings(fixed: bool) -> list[Finding]:
@@ -173,6 +207,7 @@ ARCH = {
 def build(fixed: bool) -> dict:
     fs = verify(findings(fixed))
     assign(fs)
+    _reader_aids(fs)
     gs = gaps(fixed)
     titles = {g.id: g.title for g in gs} | {k: v[0] for k, v in ROOT_CAUSES.items()}
     letter, score, drivers = grade(fs, gs, titles)
@@ -228,6 +263,7 @@ def _gaps(present: set[str]) -> list[Gap]:
 def small_app(name: str, stack: list[str], commit: str, fs: list[Finding], present: set[str], files: int) -> dict:
     fs = verify(fs)
     assign(fs)
+    _reader_aids(fs)
     gs = _gaps(present)
     titles = {g.id: g.title for g in gs} | {k: v[0] for k, v in ROOT_CAUSES.items()}
     letter, score, drivers = grade(fs, gs, titles)

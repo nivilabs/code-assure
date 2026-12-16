@@ -83,7 +83,8 @@
    "location": {
     "file": ".github/workflows/ci.yml",
     "line": 1,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "No `permissions:` key; the token gets default write scopes.",
    "impact": "A compromised step can push code.",
@@ -95,6 +96,7 @@
    "effort_days": 0.1,
    "root_cause": "A9",
    "proposed_severity": null,
+   "category": "pipeline",
    "id": "NA-A9-ee05ac3a",
    "class": "A9"
   },
@@ -106,7 +108,8 @@
    "location": {
     "file": ".github/workflows/ci.yml",
     "line": 14,
-    "endpoint": null
+    "endpoint": null,
+    "context": null
    },
    "evidence": "uses: some-org/setup-thing@v3",
    "impact": "A compromised action tag runs in CI.",
@@ -118,6 +121,7 @@
    "effort_days": 0.25,
    "root_cause": "G2",
    "proposed_severity": null,
+   "category": "supply_chain",
    "id": "NA-S5-ef4cbbe0",
    "class": "S5"
   }

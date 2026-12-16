@@ -150,7 +150,7 @@ class HelpLabel extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         textAlign:
             align == MainAxisAlignment.end ? TextAlign.right : TextAlign.left,
-        style: const TextStyle(
+        style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.4,
@@ -189,24 +189,23 @@ void showScoreHelp(BuildContext context) {
     context: context,
     builder: (ctx) => Dialog(
       backgroundColor: AppColors.bgElevated,
-      insetPadding: const EdgeInsets.all(16),
+      insetPadding: EdgeInsets.all(16),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640, maxHeight: 760),
+        constraints: BoxConstraints(maxWidth: 640, maxHeight: 760),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 8, 0),
+            padding: EdgeInsets.fromLTRB(20, 16, 8, 0),
             child: Row(children: [
-              const Expanded(
+              Expanded(
                 child: Text('How scores work',
                     style:
                         TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               ),
               IconButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  icon: const Icon(Icons.close)),
+                  onPressed: () => Navigator.pop(ctx), icon: Icon(Icons.close)),
             ]),
           ),
-          const Flexible(
+          Flexible(
               child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(20, 8, 20, 20),
                   child: ScoreExplainer())),
@@ -220,7 +219,8 @@ class ScoreExplainer extends StatelessWidget {
   const ScoreExplainer({super.key});
 
   static const _h = TextStyle(fontSize: 15, fontWeight: FontWeight.w700);
-  static const _p = TextStyle(height: 1.5, color: AppColors.textSecondary);
+  static TextStyle get _p =>
+      TextStyle(height: 1.5, color: AppColors.textSecondary);
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +228,7 @@ class ScoreExplainer extends StatelessWidget {
         ? '${v.toInt()}'
         : v.toStringAsFixed(2).replaceAll(RegExp(r'0$'), '');
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text(
+      Text(
         'Every app starts at 100 and loses points for what the assessment finds. The score is a pure function '
         'of the findings, so the same code always gets the same score, and the report lists exactly where the '
         'points went ("What drives the grade").',
@@ -238,7 +238,7 @@ class ScoreExplainer extends StatelessWidget {
       const Text('1 · Each finding costs severity × confidence', style: _h),
       const SizedBox(height: 8),
       Table(
-        border: const TableBorder(
+        border: TableBorder(
             horizontalInside: BorderSide(color: AppColors.borderCyan)),
         columnWidths: const {0: FlexColumnWidth(1.3)},
         children: [
@@ -264,7 +264,7 @@ class ScoreExplainer extends StatelessWidget {
         ],
       ),
       const SizedBox(height: 6),
-      const Text(
+      Text(
         'Proven = deterministic evidence or a reproduced exploit. Likely = strong evidence, not yet confirmed live. '
         'Hypothesis = a labelled guess. A guess costs a quarter of a proven issue.',
         style: TextStyle(
@@ -298,7 +298,7 @@ class ScoreExplainer extends StatelessWidget {
           ),
       ]),
       const SizedBox(height: 8),
-      const Bullet(
+      Bullet(
           'Caps: a PROVEN Critical caps the grade at D and a PROVEN High caps it at C, whatever the score. '
           'Only proven findings can cap a grade.',
           icon: Icons.gavel,
@@ -315,13 +315,13 @@ class ScoreExplainer extends StatelessWidget {
         label: 'Copy',
       ),
       const SizedBox(height: 8),
-      const Text(
+      Text(
         'A repo with no findings at all can still score 84 (B) if eight governance controls are missing: '
         'the score measures process as well as code.',
         style: _p,
       ),
       const SizedBox(height: 10),
-      const Text(
+      Text(
         'Weights are v0 and will be calibrated with real-world reports.',
         style: TextStyle(fontSize: 12, color: AppColors.textDisabled),
       ),
@@ -342,6 +342,6 @@ class _Cell extends StatelessWidget {
             style: TextStyle(
                 fontSize: 13,
                 fontWeight: head ? FontWeight.w700 : FontWeight.w500,
-                color: head ? AppColors.textSecondary : Colors.white)),
+                color: head ? AppColors.textSecondary : AppColors.text)),
       );
 }

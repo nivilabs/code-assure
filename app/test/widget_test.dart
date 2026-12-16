@@ -214,6 +214,8 @@ void main() {
     expect(find.text('SELF-HOSTED'), findsOneWidget);
     expect(find.text('SHELL'), findsOneWidget);
     expect(find.text('Sample report'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Sign in'), 300,
+        scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Sign in'));
     expect(tapped, isTrue);
 
