@@ -91,8 +91,8 @@ def test_dry_run_writes_nothing_and_lists_exact_issues():
 
 @pytest.mark.parametrize("fake, msg", [
     (FakeGitHub(private=False), "is public"),
-    (FakeGitHub(scopes="repo, delete_repo"), "broader than ticketing needs"),
-    (FakeGitHub(scopes="admin:org"), "broader than ticketing needs"),
+    (FakeGitHub(scopes="repo, delete_repo"), "broader than code-assure needs"),
+    (FakeGitHub(scopes="admin:org"), "broader than code-assure needs"),
 ])
 def test_refuses_public_repos_and_broad_tokens(fake, msg):
     with pytest.raises(tickets.TicketError, match=msg) as e:

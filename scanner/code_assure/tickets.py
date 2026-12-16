@@ -78,7 +78,7 @@ class GitHub:
 
     def call(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict, object]:
         if not self._token:
-            raise TicketError("No GitHub token: set GITHUB_TOKEN (fine-grained, this repo only, Issues: read and write).")
+            raise TicketError("No GitHub token: set GITHUB_TOKEN (fine-grained, this repo only, Issues: read and write; Pull requests: read and write for fixes).")
         headers = {"Authorization": f"Bearer {self._token}", "Accept": "application/vnd.github+json",
                    "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "code-assure-ticketer"}
         if body is not None:
@@ -99,7 +99,7 @@ class GitHub:
         scopes = {s.strip() for s in (hdrs.get("x-oauth-scopes") or "").split(",") if s.strip()}
         bad = sorted(scopes & FORBIDDEN_SCOPES | {s for s in scopes if s.startswith("admin:")})
         if bad:
-            raise TicketError(f"Token is broader than ticketing needs (scopes: {', '.join(bad)}). Use a fine-grained "
+            raise TicketError(f"Token is broader than code-assure needs (scopes: {', '.join(bad)}). Use a fine-grained "
                               "token for this repository only, with Issues: read and write.")
         perms = info.get("permissions") or {}
         if perms and not (perms.get("push") or perms.get("triage") or perms.get("maintain") or perms.get("admin")):
@@ -108,7 +108,8 @@ class GitHub:
         if "repo" in scopes:
             warn.append("Classic token with `repo` scope reaches every repository you can access; "
                         "a fine-grained token limited to this repository is safer.")
-        return {"repo": self.repo, "private": True, "warnings": warn}
+        return {"repo": self.repo, "private": True, "warnings": warn,
+                "default_branch": info.get("default_branch") or "main"}
 
     def existing(self) -> dict[str, dict]:
         """key -> {number, state, title} for every issue this tool made (any state)."""

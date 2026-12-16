@@ -60,8 +60,11 @@ Other clients: run `code-assure-mcp` over stdio, e.g. `{"mcpServers": {"code-ass
 | `render_report` | save Markdown, JSON or SARIF | only `.code-assure/` in the assessed repo, which git ignores |
 | `plan_tickets` | dry run: the exact GitHub issues (titles and bodies) it would create, update, reopen or close | nothing |
 | `create_tickets` | files the issues of a plan you approved, and writes each issue number onto its findings | GitHub issues in a **private** repo |
+| `prepare_fix` | one finding: re-scans a clean checkout, confirms it, creates the local branch `assure/fix-<id>` | a local branch |
+| `verify_fix` | the gate on the committed fix: finding gone, nothing new or worse, a test for code changes, guardrail files untouched | nothing |
+| `open_pr` | after the gate passed and you agreed: pushes that exact commit to `assure/fix-<id>` and opens a **draft** PR | one branch and a draft PR in a **private** repo |
 
-`online` lookups (OSV.dev, registries) happen only when the agent passes `online: true`, which the skills tell it to ask you about first. Evidence quoted from the scanned repo is marked as untrusted data. Nothing merges, pushes or deletes.
+`online` lookups (OSV.dev, registries) happen only when the agent passes `online: true`, which the skills tell it to ask you about first. Evidence quoted from the scanned repo is marked as untrusted data. **No tool merges, approves, force-pushes or touches the default branch.** code-assure never runs the repository's code: the agent runs your tests in its own shell (with your approval) and CI runs them on the draft PR.
 
 ### Tickets: findings as GitHub issues
 
@@ -72,7 +75,7 @@ code-assure tickets report.json --repo owner/name --apply  # files them, then re
 
 * **Dry run first.** Without `--apply` (or before `create_tickets`) nothing is written; a plan is single-use and expires after an hour.
 * **Private repositories only.** An issue in a public repo would publish a vulnerability map; use private security advisories there.
-* **Narrow token.** Set `GITHUB_TOKEN` to a fine-grained token for that one repository with *Issues: read and write*. Tokens with admin or delete scopes are refused. The token is never logged or returned.
+* **Narrow token.** Set `GITHUB_TOKEN` to a fine-grained token for that one repository with *Issues: read and write* (and *Pull requests: read and write* for the Fixer; its branch push uses your own git credentials). Tokens with admin or delete scopes are refused. The token is never logged or returned.
 * **One issue per root cause** (or `--group-by finding`), medium and up by default, each listing its findings' `CA-…` IDs. Re-runs update the same issue, close it when its findings are gone and reopen it if they return. At most 20 new issues per run.
 * **Audit trail.** Each finding gets a `ticket` (`repo`, `number`, `url`): the Markdown report says "Tracked in owner/name#12", the viewer shows an **Issue #12** pill, and a re-scan with `--previous` keeps the links.
 * **Kill switch.** `.assure/agent.yml` in the repo: `tickets: false` turns it off; `max_issues: 5` lowers the cap (it can't raise it).
@@ -99,6 +102,7 @@ steps:
 | `skills/`, `.claude-plugin/` | Agent skills and plugin manifest |
 | `scanner/code_assure/mcp_server.py` | MCP server (`code-assure-mcp`): assessment tools, plus the gated ticket tools |
 | `scanner/code_assure/tickets.py` | Ticketer: report → GitHub issues, dry run first, private repos only |
+| `scanner/code_assure/fixes.py` | Fixer: one finding → `assure/fix-<id>` → verify gate → draft PR; never merges |
 | `action/` | GitHub Action |
 | `hosting/` | Static-host configs with security headers |
 | `reports/` | code-assure's own self-audit, published every release |
