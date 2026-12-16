@@ -15,6 +15,7 @@ dev = ["pytest==8.3.4"]
 [project.scripts]
 code-assure = "code_assure.cli:main"
 nivi-assure = "code_assure.cli:main"  # previous name; kept for one release
+code-assure-mcp = "code_assure.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["code_assure*"]

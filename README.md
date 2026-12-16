@@ -40,6 +40,27 @@ This repo is a Claude Code plugin with three skills: **self-assessment**, **fix 
 
 The `skills/` folders are plain `SKILL.md` files that other agents that read Agent Skills can use too.
 
+### MCP server
+
+Any MCP client (Claude Code, Claude Desktop, Cursor, VS Code…) can call the engine as tools. Install the scanner (see Quick start), then:
+
+```
+claude mcp add code-assure -- code-assure-mcp
+```
+
+Other clients: run `code-assure-mcp` over stdio, e.g. `{"mcpServers": {"code-assure": {"command": "code-assure-mcp"}}}`.
+
+| Tool | What it does | Writes |
+|---|---|---|
+| `assess_repo` | grade, focus scores, root causes, top findings; returns a `report_id` | nothing |
+| `list_findings` / `explain_finding` | filter findings; one finding with evidence, fix, agent prompt and regression test | nothing |
+| `explain_score` | the grade's drivers, formula, caps and path to B | nothing |
+| `assess_posture` | a hosting token policy from an owner-made export (Cloudflare) | nothing |
+| `portfolio` | compare several apps | nothing |
+| `render_report` | save Markdown, JSON or SARIF | only `.code-assure/` in the assessed repo, which git ignores |
+
+These tools never touch GitHub. `online` lookups (OSV.dev, registries) happen only when the agent passes `online: true`, which the skills tell it to ask you about first. Evidence quoted from the scanned repo is marked as untrusted data. Ticket and fix tools arrive separately, with dry runs, caps and no merge tool.
+
 ## GitHub Action
 
 ```yaml
@@ -59,6 +80,7 @@ steps:
 | `scanner/` | Python engine and CLI, stdlib only ([architecture](docs/ARCHITECTURE.md), [taxonomy](docs/TAXONOMY.md)) |
 | `app/` | Flutter report viewer for web, Android and iOS; [self-host it](SELF_HOSTING.md) or embed it with `CodeAssureConfig` |
 | `skills/`, `.claude-plugin/` | Agent skills and plugin manifest |
+| `scanner/code_assure/mcp_server.py` | MCP server (`code-assure-mcp`), read-only tools |
 | `action/` | GitHub Action |
 | `hosting/` | Static-host configs with security headers |
 | `reports/` | code-assure's own self-audit, published every release |
