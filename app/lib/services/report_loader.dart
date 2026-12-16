@@ -44,14 +44,12 @@ class ReportLoader {
 
   /// Returns null if the user cancelled.
   static Future<AssureReport?> pickFile() async {
-    final res = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['json'],
-      withData: true,
     );
-    final bytes = res?.files.single.bytes;
-    if (bytes == null) return null;
-    final decoded = jsonDecode(utf8.decode(bytes));
+    if (file == null) return null;
+    final decoded = jsonDecode(utf8.decode(await file.readAsBytes()));
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('The file is not a JSON object.');
     }
@@ -61,18 +59,16 @@ class ReportLoader {
   /// Several reports at once for the portfolio dashboard. Returns null if
   /// the user cancelled; otherwise the reports and the names of skipped files.
   static Future<(List<AssureReport>, List<String>)?> pickFiles() async {
-    final res = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['json'],
-      allowMultiple: true,
-      withData: true,
     );
-    if (res == null || res.files.isEmpty) return null;
+    if (files.isEmpty) return null;
     final out = <AssureReport>[];
     final bad = <String>[];
-    for (final f in res.files) {
+    for (final f in files) {
       try {
-        final decoded = jsonDecode(utf8.decode(f.bytes!));
+        final decoded = jsonDecode(utf8.decode(await f.readAsBytes()));
         out.add(AssureReport.parse(decoded as Map<String, dynamic>));
       } catch (_) {
         bad.add(f.name);

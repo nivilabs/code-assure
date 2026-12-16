@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../models/report.dart';
 import '../theme/colors.dart';
@@ -151,7 +151,7 @@ class SectionCard extends StatelessWidget {
                             .titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700)),
                   ),
-                  if (trailing != null) trailing!,
+                  ?trailing,
                 ]),
               ),
             child,
