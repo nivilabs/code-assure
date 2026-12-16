@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "code-assure": {
+      "command": "code-assure-mcp"
+    }
+  }
+}
