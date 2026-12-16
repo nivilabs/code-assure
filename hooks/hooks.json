@@ -1,0 +1,11 @@
+{
+  "description": "Blocks push, merge, gh and history rewrites for the code-assure subagents only; other commands and agents are untouched.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "code-assure-guard", "timeout": 10 }]
+      }
+    ]
+  }
+}

@@ -38,6 +38,15 @@ This repo is a Claude Code plugin with three skills: **self-assessment**, **fix 
 /plugin install code-assure@nivilabs
 ```
 
+The plugin also starts the MCP server (below; install the scanner first so `code-assure-mcp` is on your PATH) and adds two **subagents**, each limited to its own tools:
+
+| Subagent | Can | Can't | Stops for you |
+|---|---|---|---|
+| `code-assure-ticketer` | read the repo, assess, plan and create issues | edit files, run commands, touch code or PRs | returns the dry-run plan; creates issues only for a `plan_id` you approved |
+| `code-assure-fixer` | assess, edit code, run your tests, commit, prepare / verify / open a draft PR | create issues; push, merge, use `gh`, rewrite history | returns the verify result; opens the draft PR only after you approve |
+
+Ask in plain words, e.g. *"use the code-assure fixer on CA-S4-d21ef98a"*. The Fixer needs Bash for tests and commits, so the plugin's hook (`code-assure-guard`, installed with the scanner) blocks `git push`, `merge`, `rebase`, `remote`, `config`, `reset --hard`, `--no-verify`, `--amend` and `gh` **for the code-assure subagents only**; your own commands and other agents are untouched.
+
 The `skills/` folders are plain `SKILL.md` files that other agents that read Agent Skills can use too.
 
 ### MCP server
@@ -102,6 +111,8 @@ steps:
 | `skills/`, `.claude-plugin/` | Agent skills and plugin manifest |
 | `scanner/code_assure/mcp_server.py` | MCP server (`code-assure-mcp`): assessment tools, plus the gated ticket tools |
 | `scanner/code_assure/tickets.py` | Ticketer: report → GitHub issues, dry run first, private repos only |
+| `agents/` | Claude Code subagents: `code-assure-ticketer`, `code-assure-fixer` |
+| `hooks/hooks.json`, `scanner/code_assure/guard.py` | PreToolUse guard for the subagents' Bash calls |
 | `scanner/code_assure/fixes.py` | Fixer: one finding → `assure/fix-<id>` → verify gate → draft PR; never merges |
 | `action/` | GitHub Action |
 | `hosting/` | Static-host configs with security headers |
