@@ -93,14 +93,25 @@ code-assure tickets report.json --repo owner/name --apply  # files them, then re
 ## GitHub Action
 
 ```yaml
-permissions: { contents: read, security-events: write }
+on: pull_request                       # never pull_request_target
+permissions: { contents: read, security-events: write, pull-requests: write }
 steps:
   - uses: actions/checkout@<sha>        # pin to a commit SHA
   - uses: nivilabs/code-assure/action@v0.2.0
-    with: { fail-on: high }
+    with: { fail-on: high }             # comment: auto (default) | full | summary | off
   - uses: github/codeql-action/upload-sarif@<sha>
+    if: always()
     with: { sarif_file: code-assure.sarif }
 ```
+
+On a pull request the Action also scans the PR's **base commit** (read-only, in a separate worktree) and posts **one comment**, updated on every push:
+
+> **Security posture: B → C** (78/100) · 2 new · 1 fixed · 0 worse
+
+* **Private repos:** the comment lists the new and worsened findings (severity, `CA-…` ID, title, file:line).
+* **Public repos:** the summary line only, because anyone can read a PR comment. Details stay in *Security → Code scanning*, which GitHub shows only to people with write access. `comment: full` overrides this; think before you use it.
+* **Fork PRs** get a read-only token, so the comment is skipped with a warning. The check itself doesn't fail on that, and the job summary carries the full report.
+* Without `pull-requests: write` the comment step only warns. `comment: off` turns it off. The output `base-grade` gives the base commit's grade.
 
 ## Repository
 

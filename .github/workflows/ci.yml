@@ -46,3 +46,16 @@ jobs:
         with: { persist-credentials: false }
       - name: Manifests are valid JSON
         run: python3 -c "import json; [json.load(open(p)) for p in ('.claude-plugin/plugin.json','.claude-plugin/marketplace.json','.mcp.json','hooks/hooks.json')]"
+
+  # Dogfood the Action on our own PRs: grade delta comment (summary only: this repo is public).
+  action:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./action
+        with: { fail-on: high }
