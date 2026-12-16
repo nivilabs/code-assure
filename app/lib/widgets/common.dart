@@ -236,6 +236,19 @@ class CategoryPill extends StatelessWidget {
       color: AppColors.cyan, tooltip: categoryHelp[f.category]);
 }
 
+/// "Issue #12": the GitHub issue the ticketer filed for this finding.
+class TicketPill extends StatelessWidget {
+  const TicketPill(this.f, {super.key});
+  final Finding f;
+  @override
+  Widget build(BuildContext context) {
+    final t = f.ticket;
+    if (t == null) return const SizedBox.shrink();
+    return Pill('Issue #${t.$2}',
+        color: AppColors.good, tooltip: 'Tracked in ${t.$1}#${t.$2}');
+  }
+}
+
 /// Source lines around a finding, numbered, the flagged line highlighted.
 class CodeContext extends StatelessWidget {
   const CodeContext(

@@ -134,6 +134,11 @@
    "root_cause": "A4",
    "proposed_severity": null,
    "category": "resilience",
+   "ticket": {
+    "repo": "acmehr/acmehr-app",
+    "number": 105,
+    "url": "https://github.com/acmehr/acmehr-app/issues/105"
+   },
    "id": "CA-A4-b2a66079",
    "class": "A4"
   },
@@ -159,6 +164,11 @@
    "root_cause": "A9",
    "proposed_severity": null,
    "category": "pipeline",
+   "ticket": {
+    "repo": "acmehr/acmehr-app",
+    "number": 104,
+    "url": "https://github.com/acmehr/acmehr-app/issues/104"
+   },
    "id": "CA-A9-fee7cb14",
    "class": "A9"
   },
@@ -184,6 +194,11 @@
    "root_cause": "G2",
    "proposed_severity": null,
    "category": "supply_chain",
+   "ticket": {
+    "repo": "acmehr/acmehr-app",
+    "number": 108,
+    "url": "https://github.com/acmehr/acmehr-app/issues/108"
+   },
    "id": "CA-S5-d9cec804",
    "class": "S5"
   },
@@ -209,6 +224,11 @@
    "root_cause": "A6",
    "proposed_severity": "high",
    "category": "resilience",
+   "ticket": {
+    "repo": "acmehr/acmehr-app",
+    "number": 106,
+    "url": "https://github.com/acmehr/acmehr-app/issues/106"
+   },
    "id": "CA-S9-886883f2",
    "class": "S9"
   },
@@ -234,6 +254,11 @@
    "root_cause": "A6",
    "proposed_severity": null,
    "category": "trust",
+   "ticket": {
+    "repo": "acmehr/acmehr-app",
+    "number": 106,
+    "url": "https://github.com/acmehr/acmehr-app/issues/106"
+   },
    "id": "CA-S9-865910aa",
    "class": "S9"
   },
@@ -259,6 +284,7 @@
    "root_cause": "A6",
    "proposed_severity": null,
    "category": "resilience",
+   "ticket": null,
    "id": "CA-S10-77b1c066",
    "class": "S10"
   }

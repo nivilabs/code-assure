@@ -30,10 +30,12 @@ def test_initialize_and_list():
     tools = m.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]
     names = {t["name"] for t in tools}
     assert names == {"assess_repo", "assess_posture", "list_findings", "explain_finding", "explain_score",
-                     "render_report", "portfolio"}
-    # guardrail: nothing here can touch GitHub, merge, push or create tickets
-    assert not any(w in n for n in names for w in ("merge", "push", "ticket", "pr", "fix", "delete"))
-    assert all(t["annotations"]["readOnlyHint"] for t in tools if t["name"] != "render_report")
+                     "render_report", "portfolio", "plan_tickets", "create_tickets"}
+    # guardrail: nothing here can merge, push, open PRs or delete; only two tools write, both declared
+    assert not any(w in n for n in names for w in ("merge", "push", "pr", "fix", "delete"))
+    writers = {t["name"] for t in tools if not t["annotations"]["readOnlyHint"]}
+    assert writers == {"render_report", "create_tickets"}
+    assert not any(t["annotations"]["destructiveHint"] for t in tools)
     assert all("fn" not in t for t in tools)
     assert m.handle({"jsonrpc": "2.0", "id": 3, "method": "nope"})["error"]["code"] == -32601
 

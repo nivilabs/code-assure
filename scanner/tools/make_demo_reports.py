@@ -18,6 +18,7 @@ from code_assure.engine import diff  # noqa: E402
 from code_assure.grade import compliance, grade, path_to, roadmap, subscore, verdict  # noqa: E402
 from code_assure.model import Finding, Gap, Location, Report  # noqa: E402
 from code_assure.rootcause import ROOT_CAUSES, assign, cluster  # noqa: E402
+from code_assure import tickets  # noqa: E402
 from code_assure.pipeline import PIPELINE_RULES  # noqa: E402
 from code_assure.verifier import verify  # noqa: E402
 
@@ -32,6 +33,7 @@ def F(rule, cls, title, sev, proof, file, line, evidence, impact, fix, prompt, t
 
 
 # Fictional code around a few demo findings, so the viewer shows code in context.
+DEMO_REPO = "acmehr/acmehr-app"  # fictional, like everything in these reports
 DEMO_CONTEXT = {
     "A9.script_injection": (13, [
         "on:", "  issues:", "    types: [opened]", "jobs:", "  triage:",
@@ -336,6 +338,11 @@ def portfolio() -> dict[str, dict]:
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     before, after = build(False), build(True)
+    # Fictional issue numbers, as `code-assure tickets --apply` would file them (one per root cause, medium and up)
+    filed = [{"action": "created", "number": 101 + i, "url": f"https://github.com/{DEMO_REPO}/issues/{101 + i}",
+              "finding_ids": t["finding_ids"]} for i, t in enumerate(tickets.build(before))]
+    tickets.link(before, DEMO_REPO, filed)
+    tickets.carry_over(before, after)
     after["retest"] = diff(before, after)
     (OUT / "acmehr_initial.json").write_text(json.dumps(before, indent=1, ensure_ascii=False), encoding="utf-8")
     (OUT / "acmehr_retest.json").write_text(json.dumps(after, indent=1, ensure_ascii=False), encoding="utf-8")

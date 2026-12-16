@@ -6,6 +6,8 @@
 - **Finding IDs are now `CA-<class>-<hash>`** (were `NA-…`, from the project's earlier name). The hash is unchanged, so a finding keeps its identity: re-test (`code-assure diff`) treats `NA-S1-1234abcd` and `CA-S1-1234abcd` as the same finding. In GitHub code scanning, SARIF alerts from older scans close once and reopen under the new id.
 
 ### Added
+- **Ticketer** (`code-assure tickets`, MCP `plan_tickets` / `create_tickets`): files GitHub issues from a report, one per root cause (or per finding), each listing its `CA-…` IDs. Dry run first; private repos only; tokens with admin or delete scopes refused; at most 20 new issues per run; re-runs update, close and reopen the same issues instead of duplicating; `.assure/agent.yml` can switch it off. Scanned text is fenced and @mentions defused.
+- **Issue links:** `findings[].ticket` (`repo`, `number`, `url`). The Markdown report shows "Tracked in", the viewer an **Issue #N** pill and a "Tracked in" card, and `scan --previous` carries links over to the re-scan.
 - **Categories:** each finding has a `category` (Trust, Access, Secrets, Supply chain, Pipeline, AI agents, Business logic, Resilience, Governance) for filtering.
 - **Code context:** `location.context` holds up to 5 lines either side of a finding. Lines are scrubbed of anything credential-shaped, and secret findings carry none.
 - **Viewer:**

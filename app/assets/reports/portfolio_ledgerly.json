@@ -126,6 +126,7 @@
    "root_cause": "A6",
    "proposed_severity": null,
    "category": "resilience",
+   "ticket": null,
    "id": "CA-S10-ed553416",
    "class": "S10"
   },
@@ -151,6 +152,7 @@
    "root_cause": "G2",
    "proposed_severity": null,
    "category": "supply_chain",
+   "ticket": null,
    "id": "CA-S5-c05c57f7",
    "class": "S5"
   },
@@ -191,6 +193,7 @@
    "root_cause": "A3",
    "proposed_severity": "high",
    "category": "trust",
+   "ticket": null,
    "id": "CA-S6-6f0fcc8a",
    "class": "S6"
   },
@@ -216,6 +219,7 @@
    "root_cause": "A4",
    "proposed_severity": null,
    "category": "resilience",
+   "ticket": null,
    "id": "CA-A4-7bc1053a",
    "class": "A4"
   }

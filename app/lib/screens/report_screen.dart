@@ -410,6 +410,7 @@ class _FindingsState extends State<_Findings> {
                     SeverityPill(f.severity, proposed: f.proposedSeverity),
                     ProofPill(f.proof),
                     if (f.category.isNotEmpty) CategoryPill(f),
+                    if (f.ticket != null) TicketPill(f),
                     Text('${f.id} · ${f.location}',
                         style: TextStyle(
                             fontSize: 12, color: AppColors.textSecondary)),

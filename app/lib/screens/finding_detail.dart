@@ -103,6 +103,7 @@ class _FindingDetailState extends State<FindingDetail> {
                         SeverityPill(f.severity, proposed: f.proposedSeverity),
                         ProofPill(f.proof),
                         if (f.category.isNotEmpty) CategoryPill(f),
+                        if (f.ticket != null) TicketPill(f),
                         Pill('Class ${f.cls}', color: AppColors.cyan),
                         if (f.cwe != null)
                           Pill(f.cwe!, color: AppColors.textSecondary),
@@ -121,6 +122,14 @@ class _FindingDetailState extends State<FindingDetail> {
                           ),
                         ),
                       const SizedBox(height: 16),
+                      if (f.ticket case (final repo, final n, final url))
+                        SectionCard(
+                          title: 'Tracked in',
+                          child: Text(
+                              '$repo#$n${url.isEmpty ? '' : '  ·  $url'}\n'
+                              'Audit reference: ${f.id} → issue #$n',
+                              style: const TextStyle(height: 1.45)),
+                        ),
                       SectionCard(
                         title: 'Location',
                         child: Column(
