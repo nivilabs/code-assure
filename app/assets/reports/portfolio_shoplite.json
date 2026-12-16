@@ -51,7 +51,7 @@
    "explanation": "Changes, including agent-authored ones, reach production without a human gate, and CI/agents hold broad credentials.",
    "worst_severity": "low",
    "finding_ids": [
-    "NA-A9-ee05ac3a"
+    "CA-A9-ee05ac3a"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -64,7 +64,7 @@
    "explanation": "Dependency versions float and there is no bill of materials, so builds can silently change underneath you.",
    "worst_severity": "low",
    "finding_ids": [
-    "NA-S5-ef4cbbe0"
+    "CA-S5-ef4cbbe0"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -97,7 +97,7 @@
    "root_cause": "A9",
    "proposed_severity": null,
    "category": "pipeline",
-   "id": "NA-A9-ee05ac3a",
+   "id": "CA-A9-ee05ac3a",
    "class": "A9"
   },
   {
@@ -122,7 +122,7 @@
    "root_cause": "G2",
    "proposed_severity": null,
    "category": "supply_chain",
-   "id": "NA-S5-ef4cbbe0",
+   "id": "CA-S5-ef4cbbe0",
    "class": "S5"
   }
  ],
@@ -181,8 +181,8 @@
   "30": [],
   "60": [],
   "90": [
-   "NA-A9-ee05ac3a — Workflow has no permissions block (~0.1d)",
-   "NA-S5-ef4cbbe0 — Third-party GitHub Actions not pinned to a commit SHA (~0.25d)",
+   "CA-A9-ee05ac3a — Workflow has no permissions block (~0.1d)",
+   "CA-S5-ef4cbbe0 — Third-party GitHub Actions not pinned to a commit SHA (~0.25d)",
    "G2 — establish: SBOM (software bill of materials)"
   ]
  },
@@ -192,7 +192,7 @@
    "control": "A.8.28 Secure coding",
    "status": "gap",
    "finding_ids": [
-    "NA-S5-ef4cbbe0"
+    "CA-S5-ef4cbbe0"
    ]
   },
   {
@@ -200,7 +200,7 @@
    "control": "A.8.32 Change management",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-ee05ac3a"
+    "CA-A9-ee05ac3a"
    ]
   },
   {
@@ -208,7 +208,7 @@
    "control": "A06:2021 Vulnerable & Outdated Components",
    "status": "gap",
    "finding_ids": [
-    "NA-S5-ef4cbbe0"
+    "CA-S5-ef4cbbe0"
    ]
   },
   {
@@ -216,7 +216,7 @@
    "control": "A08:2021 Software & Data Integrity Failures",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-ee05ac3a"
+    "CA-A9-ee05ac3a"
    ]
   },
   {
@@ -224,8 +224,8 @@
    "control": "CC8.1 Change management",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-ee05ac3a",
-    "NA-S5-ef4cbbe0"
+    "CA-A9-ee05ac3a",
+    "CA-S5-ef4cbbe0"
    ]
   },
   {
@@ -381,8 +381,8 @@
    "score": 98,
    "grade": "A",
    "finding_ids": [
-    "NA-A9-ee05ac3a",
-    "NA-S5-ef4cbbe0"
+    "CA-A9-ee05ac3a",
+    "CA-S5-ef4cbbe0"
    ]
   },
   {
@@ -393,7 +393,7 @@
    "score": 99,
    "grade": "A",
    "finding_ids": [
-    "NA-S5-ef4cbbe0"
+    "CA-S5-ef4cbbe0"
    ]
   }
  ],

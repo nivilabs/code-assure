@@ -15,7 +15,7 @@ from . import hosting  # noqa: F401  (registers the hosting_config rule)
 from . import agentic, context, deps, pipeline  # noqa: F401  (agentic/pipeline register their rules)
 from .gaps import check_gaps
 from .grade import compliance, grade, path_to, roadmap, subscore, verdict
-from .model import Report
+from .model import Report, canonical_id
 from .repo import Repo
 from .rootcause import ROOT_CAUSES, assign, cluster
 from .rules import RULES
@@ -136,8 +136,9 @@ def _stack(repo: Repo) -> list[str]:
 
 def diff(old: dict, new: dict) -> dict:
     """Re-test diff (docs/TAXONOMY.md): fixed / still open / new / regressed."""
-    o = {f["id"]: f for f in old.get("findings", [])}
-    n = {f["id"]: f for f in new.get("findings", [])}
+    # canonical ids: a finding scanned as NA-… before v0.3 is the same finding as CA-… now
+    o = {canonical_id(f["id"]): f for f in old.get("findings", [])}
+    n = {canonical_id(f["id"]): f for f in new.get("findings", [])}
     sev = ["critical", "high", "medium", "low", "info"]
     regressed = [i for i in n if i in o and sev.index(n[i]["severity"]) < sev.index(o[i]["severity"])]
     return {

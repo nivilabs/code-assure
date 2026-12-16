@@ -226,7 +226,7 @@ def build(fixed: bool) -> dict:
     if not fixed:
         r.verdict["headline"] = ("Not ready for enterprise customer data. Three proven issues let one customer's employees read "
                                  "another customer's records, use paid features free, or activate subscriptions without paying.")
-        r.verdict["decisions"] = ["Pause the enterprise pilot onboarding until NA-S1 (cross-tenant read) is fixed and re-tested.",
+        r.verdict["decisions"] = ["Pause the enterprise pilot onboarding until CA-S1 (cross-tenant read) is fixed and re-tested.",
                                   "Rotate the Supabase service-role key today."]
     r.roadmap = roadmap(fs, gs)
     r.compliance = compliance(fs)

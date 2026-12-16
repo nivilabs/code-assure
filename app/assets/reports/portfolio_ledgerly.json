@@ -54,7 +54,7 @@
    "explanation": "Expensive operations (AI calls, sign-ups, uploads) have no per-user limits: one user can run up the bill or the abuse.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-S10-ed553416"
+    "CA-S10-ed553416"
    ],
    "finding_count": 1,
    "proven_count": 0,
@@ -67,7 +67,7 @@
    "explanation": "Dependency versions float and there is no bill of materials, so builds can silently change underneath you.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-S5-c05c57f7"
+    "CA-S5-c05c57f7"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -82,7 +82,7 @@
    "explanation": "Validation and error handling are re-implemented per file, so a fix lands in some places and not others.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-S6-6f0fcc8a"
+    "CA-S6-6f0fcc8a"
    ],
    "finding_count": 1,
    "proven_count": 0,
@@ -95,7 +95,7 @@
    "explanation": "When something goes wrong or a setting is missing, the code carries on instead of stopping, so controls silently switch off.",
    "worst_severity": "low",
    "finding_ids": [
-    "NA-A4-7bc1053a"
+    "CA-A4-7bc1053a"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -126,7 +126,7 @@
    "root_cause": "A6",
    "proposed_severity": null,
    "category": "resilience",
-   "id": "NA-S10-ed553416",
+   "id": "CA-S10-ed553416",
    "class": "S10"
   },
   {
@@ -151,7 +151,7 @@
    "root_cause": "G2",
    "proposed_severity": null,
    "category": "supply_chain",
-   "id": "NA-S5-c05c57f7",
+   "id": "CA-S5-c05c57f7",
    "class": "S5"
   },
   {
@@ -191,7 +191,7 @@
    "root_cause": "A3",
    "proposed_severity": "high",
    "category": "trust",
-   "id": "NA-S6-6f0fcc8a",
+   "id": "CA-S6-6f0fcc8a",
    "class": "S6"
   },
   {
@@ -216,7 +216,7 @@
    "root_cause": "A4",
    "proposed_severity": null,
    "category": "resilience",
-   "id": "NA-A4-7bc1053a",
+   "id": "CA-A4-7bc1053a",
    "class": "A4"
   }
  ],
@@ -273,14 +273,14 @@
  ],
  "roadmap": {
   "30": [
-   "NA-S5-c05c57f7 — Python dependencies are not pinned (~0.25d)"
+   "CA-S5-c05c57f7 — Python dependencies are not pinned (~0.25d)"
   ],
   "60": [
-   "NA-S10-ed553416 — API server has no rate limiting (~0.5d)",
-   "NA-S6-6f0fcc8a — SQL built with an f-string from request data (~0.25d)"
+   "CA-S10-ed553416 — API server has no rate limiting (~0.5d)",
+   "CA-S6-6f0fcc8a — SQL built with an f-string from request data (~0.25d)"
   ],
   "90": [
-   "NA-A4-7bc1053a — Exceptions silently swallowed (6 places) (~0.5d)",
+   "CA-A4-7bc1053a — Exceptions silently swallowed (6 places) (~0.5d)",
    "G1 — establish: Threat model / data-flow inventory",
    "G2 — establish: SBOM (software bill of materials)",
    "G5 — establish: Incident response / security contact",
@@ -293,7 +293,7 @@
    "control": "A.8.16 Monitoring activities",
    "status": "gap",
    "finding_ids": [
-    "NA-A4-7bc1053a"
+    "CA-A4-7bc1053a"
    ]
   },
   {
@@ -301,8 +301,8 @@
    "control": "A.8.28 Secure coding",
    "status": "gap",
    "finding_ids": [
-    "NA-S5-c05c57f7",
-    "NA-S6-6f0fcc8a"
+    "CA-S5-c05c57f7",
+    "CA-S6-6f0fcc8a"
    ]
   },
   {
@@ -310,7 +310,7 @@
    "control": "A03:2021 Injection",
    "status": "gap",
    "finding_ids": [
-    "NA-S6-6f0fcc8a"
+    "CA-S6-6f0fcc8a"
    ]
   },
   {
@@ -318,7 +318,7 @@
    "control": "A04:2021 Insecure Design",
    "status": "gap",
    "finding_ids": [
-    "NA-S10-ed553416"
+    "CA-S10-ed553416"
    ]
   },
   {
@@ -326,7 +326,7 @@
    "control": "A06:2021 Vulnerable & Outdated Components",
    "status": "gap",
    "finding_ids": [
-    "NA-S5-c05c57f7"
+    "CA-S5-c05c57f7"
    ]
   },
   {
@@ -334,7 +334,7 @@
    "control": "A09:2021 Security Logging & Monitoring Failures",
    "status": "gap",
    "finding_ids": [
-    "NA-A4-7bc1053a"
+    "CA-A4-7bc1053a"
    ]
   },
   {
@@ -342,7 +342,7 @@
    "control": "A1.1 Capacity",
    "status": "gap",
    "finding_ids": [
-    "NA-S10-ed553416"
+    "CA-S10-ed553416"
    ]
   },
   {
@@ -350,7 +350,7 @@
    "control": "CC8.1 Change management",
    "status": "gap",
    "finding_ids": [
-    "NA-S5-c05c57f7"
+    "CA-S5-c05c57f7"
    ]
   },
   {
@@ -497,7 +497,7 @@
    "score": 96,
    "grade": "A",
    "finding_ids": [
-    "NA-S5-c05c57f7"
+    "CA-S5-c05c57f7"
    ]
   }
  ],

@@ -37,7 +37,7 @@
   "path_to_b": {
    "target": "B",
    "finding_ids": [
-    "NA-S3-fe4bc984"
+    "CA-S3-fe4bc984"
    ],
    "effort_days": 0.5
   }
@@ -56,7 +56,7 @@
    "explanation": "Credentials live in code or files instead of a secret manager, and nothing forces rotation after exposure.",
    "worst_severity": "high",
    "finding_ids": [
-    "NA-S3-fe4bc984"
+    "CA-S3-fe4bc984"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -69,7 +69,7 @@
    "explanation": "Changes, including agent-authored ones, reach production without a human gate, and CI/agents hold broad credentials.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-A9-d49694c9"
+    "CA-A9-d49694c9"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -84,7 +84,7 @@
    "explanation": "Data access and business rules are enforced in the client or in BaaS rules nobody reviews, so every new feature can leak data.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-S1-a762881d"
+    "CA-S1-a762881d"
    ],
    "finding_count": 1,
    "proven_count": 0,
@@ -97,7 +97,7 @@
    "explanation": "When something goes wrong or a setting is missing, the code carries on instead of stopping, so controls silently switch off.",
    "worst_severity": "low",
    "finding_ids": [
-    "NA-A4-17618348"
+    "CA-A4-17618348"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -128,7 +128,7 @@
    "root_cause": "G3",
    "proposed_severity": null,
    "category": "secrets",
-   "id": "NA-S3-fe4bc984",
+   "id": "CA-S3-fe4bc984",
    "class": "S3"
   },
   {
@@ -153,7 +153,7 @@
    "root_cause": "A9",
    "proposed_severity": null,
    "category": "pipeline",
-   "id": "NA-A9-d49694c9",
+   "id": "CA-A9-d49694c9",
    "class": "A9"
   },
   {
@@ -178,7 +178,7 @@
    "root_cause": "A1",
    "proposed_severity": "high",
    "category": "access",
-   "id": "NA-S1-a762881d",
+   "id": "CA-S1-a762881d",
    "class": "S1"
   },
   {
@@ -203,7 +203,7 @@
    "root_cause": "A4",
    "proposed_severity": null,
    "category": "resilience",
-   "id": "NA-A4-17618348",
+   "id": "CA-A4-17618348",
    "class": "A4"
   }
  ],
@@ -260,14 +260,14 @@
  ],
  "roadmap": {
   "30": [
-   "NA-S3-fe4bc984 — A .env file with real secret values is committed (~0.5d)",
-   "NA-A9-d49694c9 — Every push to main deploys to production with no approval (~0.25d)"
+   "CA-S3-fe4bc984 — A .env file with real secret values is committed (~0.5d)",
+   "CA-A9-d49694c9 — Every push to main deploys to production with no approval (~0.25d)"
   ],
   "60": [
-   "NA-S1-a762881d — Firestore rules allow any signed-in user to read all appointments (~1d)"
+   "CA-S1-a762881d — Firestore rules allow any signed-in user to read all appointments (~1d)"
   ],
   "90": [
-   "NA-A4-17618348 — Exceptions silently swallowed (3 places) (~0.25d)",
+   "CA-A4-17618348 — Exceptions silently swallowed (3 places) (~0.25d)",
    "G1 — establish: Threat model / data-flow inventory",
    "G2 — establish: SBOM (software bill of materials)",
    "G4 — establish: Human review gate for sensitive paths (CODEOWNERS)",
@@ -282,7 +282,7 @@
    "control": "A.5.17 Authentication information",
    "status": "gap",
    "finding_ids": [
-    "NA-S3-fe4bc984"
+    "CA-S3-fe4bc984"
    ]
   },
   {
@@ -290,7 +290,7 @@
    "control": "A.8.16 Monitoring activities",
    "status": "gap",
    "finding_ids": [
-    "NA-A4-17618348"
+    "CA-A4-17618348"
    ]
   },
   {
@@ -298,7 +298,7 @@
    "control": "A.8.3 Information access restriction",
    "status": "gap",
    "finding_ids": [
-    "NA-S1-a762881d"
+    "CA-S1-a762881d"
    ]
   },
   {
@@ -306,7 +306,7 @@
    "control": "A.8.32 Change management",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-d49694c9"
+    "CA-A9-d49694c9"
    ]
   },
   {
@@ -314,7 +314,7 @@
    "control": "A01:2021 Broken Access Control",
    "status": "gap",
    "finding_ids": [
-    "NA-S1-a762881d"
+    "CA-S1-a762881d"
    ]
   },
   {
@@ -322,7 +322,7 @@
    "control": "A07:2021 Identification & Authentication Failures",
    "status": "gap",
    "finding_ids": [
-    "NA-S3-fe4bc984"
+    "CA-S3-fe4bc984"
    ]
   },
   {
@@ -330,7 +330,7 @@
    "control": "A08:2021 Software & Data Integrity Failures",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-d49694c9"
+    "CA-A9-d49694c9"
    ]
   },
   {
@@ -338,7 +338,7 @@
    "control": "A09:2021 Security Logging & Monitoring Failures",
    "status": "gap",
    "finding_ids": [
-    "NA-A4-17618348"
+    "CA-A4-17618348"
    ]
   },
   {
@@ -346,8 +346,8 @@
    "control": "CC6.1 Logical access",
    "status": "gap",
    "finding_ids": [
-    "NA-S3-fe4bc984",
-    "NA-S1-a762881d"
+    "CA-S3-fe4bc984",
+    "CA-S1-a762881d"
    ]
   },
   {
@@ -355,7 +355,7 @@
    "control": "CC8.1 Change management",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-d49694c9"
+    "CA-A9-d49694c9"
    ]
   },
   {
@@ -481,7 +481,7 @@
    "score": 96,
    "grade": "A",
    "finding_ids": [
-    "NA-A9-d49694c9"
+    "CA-A9-d49694c9"
    ]
   },
   {

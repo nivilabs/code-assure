@@ -41,21 +41,21 @@
   "path_to_b": {
    "target": "B",
    "finding_ids": [
-    "NA-A9-f3322c27",
-    "NA-S7-34d2fc67",
-    "NA-S3-685c38f3",
-    "NA-A4-b2a66079",
-    "NA-A9-fee7cb14",
-    "NA-S5-d9cec804",
-    "NA-S1-daf3ed4c",
-    "NA-S5-ae5c7587",
-    "NA-S9-865910aa",
-    "NA-S2-98bc654c"
+    "CA-A9-f3322c27",
+    "CA-S7-34d2fc67",
+    "CA-S3-685c38f3",
+    "CA-A4-b2a66079",
+    "CA-A9-fee7cb14",
+    "CA-S5-d9cec804",
+    "CA-S1-daf3ed4c",
+    "CA-S5-ae5c7587",
+    "CA-S9-865910aa",
+    "CA-S2-98bc654c"
    ],
    "effort_days": 8.3
   },
   "decisions": [
-   "Pause the enterprise pilot onboarding until NA-S1 (cross-tenant read) is fixed and re-tested.",
+   "Pause the enterprise pilot onboarding until CA-S1 (cross-tenant read) is fixed and re-tested.",
    "Rotate the Supabase service-role key today."
   ]
  },
@@ -73,8 +73,8 @@
    "explanation": "Data access and business rules are enforced in the client or in BaaS rules nobody reviews, so every new feature can leak data.",
    "worst_severity": "critical",
    "finding_ids": [
-    "NA-S7-34d2fc67",
-    "NA-S2-98bc654c"
+    "CA-S7-34d2fc67",
+    "CA-S2-98bc654c"
    ],
    "finding_count": 2,
    "proven_count": 2,
@@ -87,7 +87,7 @@
    "explanation": "Customer isolation is a convention rather than something the platform enforces; one mistake exposes one customer to another.",
    "worst_severity": "critical",
    "finding_ids": [
-    "NA-S1-daf3ed4c"
+    "CA-S1-daf3ed4c"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -100,7 +100,7 @@
    "explanation": "Credentials live in code or files instead of a secret manager, and nothing forces rotation after exposure.",
    "worst_severity": "critical",
    "finding_ids": [
-    "NA-S3-685c38f3"
+    "CA-S3-685c38f3"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -113,8 +113,8 @@
    "explanation": "Changes, including agent-authored ones, reach production without a human gate, and CI/agents hold broad credentials.",
    "worst_severity": "high",
    "finding_ids": [
-    "NA-A9-f3322c27",
-    "NA-A9-fee7cb14"
+    "CA-A9-f3322c27",
+    "CA-A9-fee7cb14"
    ],
    "finding_count": 2,
    "proven_count": 2,
@@ -129,9 +129,9 @@
    "explanation": "Expensive operations (AI calls, sign-ups, uploads) have no per-user limits: one user can run up the bill or the abuse.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-S9-886883f2",
-    "NA-S9-865910aa",
-    "NA-S10-77b1c066"
+    "CA-S9-886883f2",
+    "CA-S9-865910aa",
+    "CA-S10-77b1c066"
    ],
    "finding_count": 3,
    "proven_count": 1,
@@ -144,8 +144,8 @@
    "explanation": "Dependency versions float and there is no bill of materials, so builds can silently change underneath you.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-S5-ae5c7587",
-    "NA-S5-d9cec804"
+    "CA-S5-ae5c7587",
+    "CA-S5-d9cec804"
    ],
    "finding_count": 2,
    "proven_count": 1,
@@ -160,7 +160,7 @@
    "explanation": "When something goes wrong or a setting is missing, the code carries on instead of stopping, so controls silently switch off.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-A4-b2a66079"
+    "CA-A4-b2a66079"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -173,7 +173,7 @@
    "explanation": "AI agents hold tools, data and credentials beyond what each task needs, without approval, limits or a trail, so one manipulated input can make them act.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-AG2-f9c1eb94"
+    "CA-AG2-f9c1eb94"
    ],
    "finding_count": 1,
    "proven_count": 0,
@@ -219,7 +219,7 @@
    "root_cause": "A2",
    "proposed_severity": null,
    "category": "access",
-   "id": "NA-S1-daf3ed4c",
+   "id": "CA-S1-daf3ed4c",
    "class": "S1"
   },
   {
@@ -244,7 +244,7 @@
    "root_cause": "G3",
    "proposed_severity": null,
    "category": "secrets",
-   "id": "NA-S3-685c38f3",
+   "id": "CA-S3-685c38f3",
    "class": "S3"
   },
   {
@@ -269,7 +269,7 @@
    "root_cause": "A1",
    "proposed_severity": null,
    "category": "business_logic",
-   "id": "NA-S7-34d2fc67",
+   "id": "CA-S7-34d2fc67",
    "class": "S7"
   },
   {
@@ -311,7 +311,7 @@
    "root_cause": "A9",
    "proposed_severity": null,
    "category": "trust",
-   "id": "NA-A9-f3322c27",
+   "id": "CA-A9-f3322c27",
    "class": "A9"
   },
   {
@@ -336,7 +336,7 @@
    "root_cause": "A1",
    "proposed_severity": null,
    "category": "access",
-   "id": "NA-S2-98bc654c",
+   "id": "CA-S2-98bc654c",
    "class": "S2"
   },
   {
@@ -361,7 +361,7 @@
    "root_cause": "A4",
    "proposed_severity": null,
    "category": "resilience",
-   "id": "NA-A4-b2a66079",
+   "id": "CA-A4-b2a66079",
    "class": "A4"
   },
   {
@@ -386,7 +386,7 @@
    "root_cause": "A9",
    "proposed_severity": null,
    "category": "pipeline",
-   "id": "NA-A9-fee7cb14",
+   "id": "CA-A9-fee7cb14",
    "class": "A9"
   },
   {
@@ -411,7 +411,7 @@
    "root_cause": "AG",
    "proposed_severity": null,
    "category": "ai_agents",
-   "id": "NA-AG2-f9c1eb94",
+   "id": "CA-AG2-f9c1eb94",
    "class": "AG2"
   },
   {
@@ -436,7 +436,7 @@
    "root_cause": "G2",
    "proposed_severity": "high",
    "category": "supply_chain",
-   "id": "NA-S5-ae5c7587",
+   "id": "CA-S5-ae5c7587",
    "class": "S5"
   },
   {
@@ -461,7 +461,7 @@
    "root_cause": "G2",
    "proposed_severity": null,
    "category": "supply_chain",
-   "id": "NA-S5-d9cec804",
+   "id": "CA-S5-d9cec804",
    "class": "S5"
   },
   {
@@ -486,7 +486,7 @@
    "root_cause": "A6",
    "proposed_severity": "high",
    "category": "resilience",
-   "id": "NA-S9-886883f2",
+   "id": "CA-S9-886883f2",
    "class": "S9"
   },
   {
@@ -511,7 +511,7 @@
    "root_cause": "A6",
    "proposed_severity": null,
    "category": "trust",
-   "id": "NA-S9-865910aa",
+   "id": "CA-S9-865910aa",
    "class": "S9"
   },
   {
@@ -536,7 +536,7 @@
    "root_cause": "A6",
    "proposed_severity": null,
    "category": "resilience",
-   "id": "NA-S10-77b1c066",
+   "id": "CA-S10-77b1c066",
    "class": "S10"
   }
  ],
@@ -593,23 +593,23 @@
  ],
  "roadmap": {
   "30": [
-   "NA-S1-daf3ed4c — Any signed-up user can read every customer's employee records (~3d)",
-   "NA-S3-685c38f3 — Supabase service-role key shipped in the JavaScript bundle (~1d)",
-   "NA-S7-34d2fc67 — Payment webhook accepts forged events (~0.5d)",
-   "NA-A9-f3322c27 — Issue titles expanded into a CI shell script (~0.1d)",
-   "NA-S2-98bc654c — Premium payroll export is enforced only in the browser (~2d)",
-   "NA-A4-b2a66079 — Audit-log write failures are silently ignored (~0.25d)",
-   "NA-A9-fee7cb14 — Lovable auto-deploys every agent change to production (~0.25d)",
-   "NA-S5-d9cec804 — No lockfile; 3 dependencies on 'latest' (~0.25d)"
+   "CA-S1-daf3ed4c — Any signed-up user can read every customer's employee records (~3d)",
+   "CA-S3-685c38f3 — Supabase service-role key shipped in the JavaScript bundle (~1d)",
+   "CA-S7-34d2fc67 — Payment webhook accepts forged events (~0.5d)",
+   "CA-A9-f3322c27 — Issue titles expanded into a CI shell script (~0.1d)",
+   "CA-S2-98bc654c — Premium payroll export is enforced only in the browser (~2d)",
+   "CA-A4-b2a66079 — Audit-log write failures are silently ignored (~0.25d)",
+   "CA-A9-fee7cb14 — Lovable auto-deploys every agent change to production (~0.25d)",
+   "CA-S5-d9cec804 — No lockfile; 3 dependencies on 'latest' (~0.25d)"
   ],
   "60": [
-   "NA-AG2-f9c1eb94 — HR assistant can send_email, delete_employee with no approval step (~1d)",
-   "NA-S5-ae5c7587 — pdfjs-dist 2.16.105 has 1 known vulnerability (~0.5d)",
-   "NA-S9-886883f2 — Unlimited paid AI calls per user (HR policy assistant) (~1d)",
-   "NA-S9-865910aa — Uploaded policy documents can steer the HR assistant (~0.5d)"
+   "CA-AG2-f9c1eb94 — HR assistant can send_email, delete_employee with no approval step (~1d)",
+   "CA-S5-ae5c7587 — pdfjs-dist 2.16.105 has 1 known vulnerability (~0.5d)",
+   "CA-S9-886883f2 — Unlimited paid AI calls per user (HR policy assistant) (~1d)",
+   "CA-S9-865910aa — Uploaded policy documents can steer the HR assistant (~0.5d)"
   ],
   "90": [
-   "NA-S10-77b1c066 — Sign-up and invite endpoints have no rate limit (~0.5d)",
+   "CA-S10-77b1c066 — Sign-up and invite endpoints have no rate limit (~0.5d)",
    "G1 — establish: Threat model / data-flow inventory",
    "G2 — establish: SBOM (software bill of materials)",
    "G4 — establish: Human review gate for sensitive paths (CODEOWNERS)",
@@ -623,7 +623,7 @@
    "control": "A.5.17 Authentication information",
    "status": "gap",
    "finding_ids": [
-    "NA-S3-685c38f3"
+    "CA-S3-685c38f3"
    ]
   },
   {
@@ -631,7 +631,7 @@
    "control": "A.8.16 Monitoring activities",
    "status": "gap",
    "finding_ids": [
-    "NA-A4-b2a66079"
+    "CA-A4-b2a66079"
    ]
   },
   {
@@ -639,8 +639,8 @@
    "control": "A.8.28 Secure coding",
    "status": "gap",
    "finding_ids": [
-    "NA-S5-ae5c7587",
-    "NA-S5-d9cec804"
+    "CA-S5-ae5c7587",
+    "CA-S5-d9cec804"
    ]
   },
   {
@@ -648,7 +648,7 @@
    "control": "A.8.3 Information access restriction",
    "status": "gap",
    "finding_ids": [
-    "NA-S1-daf3ed4c"
+    "CA-S1-daf3ed4c"
    ]
   },
   {
@@ -656,8 +656,8 @@
    "control": "A.8.32 Change management",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-f3322c27",
-    "NA-A9-fee7cb14"
+    "CA-A9-f3322c27",
+    "CA-A9-fee7cb14"
    ]
   },
   {
@@ -665,7 +665,7 @@
    "control": "LLM06:2025 Excessive Agency",
    "status": "gap",
    "finding_ids": [
-    "NA-AG2-f9c1eb94"
+    "CA-AG2-f9c1eb94"
    ]
   },
   {
@@ -673,8 +673,8 @@
    "control": "LLM10:2025 Unbounded Consumption",
    "status": "gap",
    "finding_ids": [
-    "NA-S9-886883f2",
-    "NA-S9-865910aa"
+    "CA-S9-886883f2",
+    "CA-S9-865910aa"
    ]
   },
   {
@@ -682,8 +682,8 @@
    "control": "A01:2021 Broken Access Control",
    "status": "gap",
    "finding_ids": [
-    "NA-S1-daf3ed4c",
-    "NA-S2-98bc654c"
+    "CA-S1-daf3ed4c",
+    "CA-S2-98bc654c"
    ]
   },
   {
@@ -691,7 +691,7 @@
    "control": "A04:2021 Insecure Design",
    "status": "gap",
    "finding_ids": [
-    "NA-S10-77b1c066"
+    "CA-S10-77b1c066"
    ]
   },
   {
@@ -699,8 +699,8 @@
    "control": "A06:2021 Vulnerable & Outdated Components",
    "status": "gap",
    "finding_ids": [
-    "NA-S5-ae5c7587",
-    "NA-S5-d9cec804"
+    "CA-S5-ae5c7587",
+    "CA-S5-d9cec804"
    ]
   },
   {
@@ -708,7 +708,7 @@
    "control": "A07:2021 Identification & Authentication Failures",
    "status": "gap",
    "finding_ids": [
-    "NA-S3-685c38f3"
+    "CA-S3-685c38f3"
    ]
   },
   {
@@ -716,9 +716,9 @@
    "control": "A08:2021 Software & Data Integrity Failures",
    "status": "gap",
    "finding_ids": [
-    "NA-S7-34d2fc67",
-    "NA-A9-f3322c27",
-    "NA-A9-fee7cb14"
+    "CA-S7-34d2fc67",
+    "CA-A9-f3322c27",
+    "CA-A9-fee7cb14"
    ]
   },
   {
@@ -726,7 +726,7 @@
    "control": "A09:2021 Security Logging & Monitoring Failures",
    "status": "gap",
    "finding_ids": [
-    "NA-A4-b2a66079"
+    "CA-A4-b2a66079"
    ]
   },
   {
@@ -734,7 +734,7 @@
    "control": "6.2 Bespoke software security",
    "status": "gap",
    "finding_ids": [
-    "NA-S7-34d2fc67"
+    "CA-S7-34d2fc67"
    ]
   },
   {
@@ -742,9 +742,9 @@
    "control": "A1.1 Capacity",
    "status": "gap",
    "finding_ids": [
-    "NA-S9-886883f2",
-    "NA-S9-865910aa",
-    "NA-S10-77b1c066"
+    "CA-S9-886883f2",
+    "CA-S9-865910aa",
+    "CA-S10-77b1c066"
    ]
   },
   {
@@ -752,9 +752,9 @@
    "control": "CC6.1 Logical access",
    "status": "gap",
    "finding_ids": [
-    "NA-S1-daf3ed4c",
-    "NA-S3-685c38f3",
-    "NA-S2-98bc654c"
+    "CA-S1-daf3ed4c",
+    "CA-S3-685c38f3",
+    "CA-S2-98bc654c"
    ]
   },
   {
@@ -762,10 +762,10 @@
    "control": "CC8.1 Change management",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-f3322c27",
-    "NA-A9-fee7cb14",
-    "NA-S5-ae5c7587",
-    "NA-S5-d9cec804"
+    "CA-A9-f3322c27",
+    "CA-A9-fee7cb14",
+    "CA-S5-ae5c7587",
+    "CA-S5-d9cec804"
    ]
   },
   {
@@ -871,8 +871,8 @@
    "score": 81,
    "grade": "C",
    "finding_ids": [
-    "NA-A9-f3322c27",
-    "NA-A9-fee7cb14"
+    "CA-A9-f3322c27",
+    "CA-A9-fee7cb14"
    ]
   },
   {
@@ -883,8 +883,8 @@
    "score": 94,
    "grade": "A",
    "finding_ids": [
-    "NA-S5-ae5c7587",
-    "NA-S5-d9cec804"
+    "CA-S5-ae5c7587",
+    "CA-S5-d9cec804"
    ]
   },
   {
@@ -895,7 +895,7 @@
    "score": 98,
    "grade": "A",
    "finding_ids": [
-    "NA-AG2-f9c1eb94"
+    "CA-AG2-f9c1eb94"
    ]
   }
  ],
