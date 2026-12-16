@@ -12,6 +12,7 @@ You run the deterministic `code-assure` scanner and explain its result. The scan
 1. **Make sure the scanner is available.** Run `code-assure --help`. If it is missing, install it:
    `python3 -m pip install "git+https://github.com/nivilabs/code-assure#subdirectory=scanner"`
    (stdlib only: it pulls in no other packages).
+   If the `code-assure` MCP tools are connected (`assess_repo`, `explain_finding`…), you may use them instead of the CLI: same engine, same rules below (`online: true` only after asking; `render_report` writes only to the ignored `.code-assure/`).
 2. **Ask before going online.** By default the scan sends nothing anywhere. `--online` adds known-vulnerability and registry checks for dependencies by sending **package names and versions** (never code) to OSV.dev and the public registries. Ask the user once whether that's OK; add `--online` only if they agree.
 3. **Scan** from the repository root, writing outside the repo or into an ignored path:
    `code-assure scan . -o .code-assure/report.json --md .code-assure/report.md --sarif .code-assure/report.sarif`

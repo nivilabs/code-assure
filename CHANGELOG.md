@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **MCP server** (`code-assure-mcp`, stdio, stdlib only): read-only tools `assess_repo`, `list_findings`, `explain_finding`, `explain_score`, `assess_posture`, `portfolio`, and `render_report`, which writes only into the assessed repo's self-ignoring `.code-assure/` folder. Results mark quoted evidence as untrusted data; unknown arguments are rejected; tool calls are logged to stderr.
+
 ## v0.2.0 (2026-12-15)
 
 ### Added
