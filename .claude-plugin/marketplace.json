@@ -7,7 +7,7 @@
       "name": "code-assure",
       "source": "./",
       "description": "Proof-gated security and architecture assurance for AI-built repos: assess, fix as reviewable PRs, compliance mapping.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "license": "Apache-2.0"
     }
   ]

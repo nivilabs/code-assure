@@ -183,3 +183,38 @@ def test_retest_matches_ids_from_before_the_prefix_change():
     assert d["still_open"] == ["CA-S1-1234abcd"]
     assert d["fixed"] == ["CA-S3-00000000"] and d["new"] == ["CA-S5-99999999"]
     assert canonical_id("CA-S1-1") == "CA-S1-1" and canonical_id("other") == "other"
+
+
+def test_shallow_clone_leaves_ai_provenance_unassessed(tmp_path):
+    """A depth-1 CI checkout of a merge commit can't show missing trailers: no G2b gap, a coverage note instead."""
+    src = _git_repo(tmp_path / "src", {"a.py": "x = 1\n"})
+    for i in range(2):  # history with AI trailers, then a merge-style commit without one on top
+        (src / f"b{i}.py").write_text("y = 2\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(src), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(src), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm",
+                        "feat\n\nCo-Authored-By: Claude <noreply@example.com>" if i == 0 else "Merge pull request #1"],
+                       check=True)
+    full = assess(str(src))
+    assert next(g for g in full.gaps if g.id == "G2b").present  # full history: the trailer is found
+    shallow = tmp_path / "shallow"
+    subprocess.run(["git", "clone", "-q", "--depth", "1", (src.resolve()).as_uri(), str(shallow)], check=True)
+    rep = assess(str(shallow))
+    assert not any(g.id == "G2b" for g in rep.gaps)
+    assert any("shallow clone" in n for n in rep.coverage["not_covered"])
+    assert rep.score >= full.score
+
+
+def test_full_history_without_trailers_still_reports_g2b(tmp_path):
+    rep = assess(str(_git_repo(tmp_path / "r", {"a.py": "x = 1\n"})))
+    g = next(g for g in rep.gaps if g.id == "G2b")
+    assert not g.present
+    assert not any("shallow clone" in n for n in rep.coverage["not_covered"])
+
+
+def test_markdown_lists_applicable_focus_scores(tmp_path):
+    rep = assess(str(_git_repo(tmp_path / "r", {"app.py": "import stripe\n"}))).to_json()
+    md = render(rep)
+    assert "## Focus scores" in md and "| Payments |" in md
+    assert "| Agentic AI |" not in md  # not applicable here, so not listed
+    rep["subscores"] = []
+    assert "## Focus scores" not in render(rep)

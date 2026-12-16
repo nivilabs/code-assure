@@ -107,6 +107,11 @@ class Repo:
                 seen.add(line.strip())
         return sorted(seen)
 
+    def is_shallow(self) -> bool:
+        """A shallow clone (CI checkouts default to depth 1) shows only part of the history."""
+        out = _git(self.root, "rev-parse", "--is-shallow-repository") if self.is_git else None
+        return bool(out) and out.strip() == "true"
+
     def head(self) -> str | None:
         out = _git(self.root, "rev-parse", "--short", "HEAD") if self.is_git else None
         return out.strip() if out else None

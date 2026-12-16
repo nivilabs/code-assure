@@ -99,7 +99,7 @@ on: pull_request                       # never pull_request_target
 permissions: { contents: read, security-events: write, pull-requests: write }
 steps:
   - uses: actions/checkout@<sha>        # pin to a commit SHA
-  - uses: nivilabs/code-assure/action@v0.2.0
+  - uses: nivilabs/code-assure/action@v0.3.0
     with: { fail-on: high }             # comment: auto (default) | full | summary | off
   - uses: github/codeql-action/upload-sarif@<sha>
     if: always()

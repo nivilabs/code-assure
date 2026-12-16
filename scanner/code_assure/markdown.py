@@ -22,6 +22,12 @@ def render(r: dict) -> str:
     p = v.get("path_to_b") or {}
     if p:
         L += [f"**Path to grade B:** about {p['effort_days']} engineer-days ({len(p['finding_ids'])} fixes).", ""]
+    focus = [sc for sc in r.get("subscores") or [] if sc.get("applicable")]
+    if focus:
+        L += ["## Focus scores", "", "Each explains part of the grade; its findings already count once in the main score.", "",
+              "| Area | Grade | Score | Findings | What it covers |", "|---|---|---|---|---|"]
+        L += [f"| {sc['title']} | {sc['grade']} | {sc['score']}/100 | {len(sc.get('finding_ids') or [])} | "
+              f"{sc['explanation'].replace('|', chr(92) + '|')} |" for sc in focus] + [""]
     L += ["## Root causes (CTO view)", ""]
     for rc in r["root_causes"]:
         L += [f"### {rc['id']} — {rc['title']}",

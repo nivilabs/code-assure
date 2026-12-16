@@ -860,6 +860,18 @@
    "finding_ids": []
   },
   {
+   "framework": "SOC 2",
+   "control": "CC7.2 System monitoring",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
+   "framework": "ISO 27001",
+   "control": "A.8.15 Logging",
+   "status": "no_l1_findings",
+   "finding_ids": []
+  },
+  {
    "framework": "OWASP LLM Top 10",
    "control": "LLM01:2025 Prompt Injection",
    "status": "no_l1_findings",
