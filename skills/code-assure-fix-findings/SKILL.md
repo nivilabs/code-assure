@@ -10,7 +10,7 @@ Each fix is **one finding → one branch → one change plus a regression test �
 ## Before you start
 
 - You need a current report: run the `code-assure-self-assessment` steps if `.code-assure/report.json` is missing or stale.
-- Agree the scope with the user: which finding IDs (`NA-…`), or "all proven High". Default to **at most 5 PRs per session**.
+- Agree the scope with the user: which finding IDs (`CA-…`), or "all proven High". Default to **at most 5 PRs per session**.
 - Check for `.assure/agent.yml` in the repo. If it says `fix: false`, stop. If it limits paths, respect them.
 
 ## For each finding

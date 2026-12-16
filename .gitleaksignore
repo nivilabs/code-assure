@@ -1,0 +1,3 @@
+# Known false positives (fake test values), by gitleaks fingerprint. Real secrets are never listed here.
+# Base64 of a placeholder string in a scrub() test; replaced by a runtime-built value in e808865.
+22cbb9d01850f729d504fd89042e5ce51f647dc3:scanner/tests/test_context.py:generic-api-key:44

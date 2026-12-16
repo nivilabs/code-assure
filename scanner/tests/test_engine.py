@@ -106,7 +106,7 @@ def test_ids_are_stable_and_diff_works(tmp_path):
                     "commit", "-qam", "fix"], check=True)
     new = assess(str(repo)).to_json()
     d = diff(old, new)
-    assert len(d["fixed"]) == 1 and d["fixed"][0].startswith("NA-S3-")
+    assert len(d["fixed"]) == 1 and d["fixed"][0].startswith("CA-S3-")
     assert d["still_open"] and not d["new"]
 
 
@@ -171,3 +171,15 @@ def test_sarif_output(tmp_path):
     assert FAKE_LIVE not in out.read_text(encoding="utf-8")  # redaction holds in SARIF too
     rule_ids = {r["id"] for r in sarif["runs"][0]["tool"]["driver"]["rules"]}
     assert {r["ruleId"] for r in results} <= rule_ids
+
+
+def test_retest_matches_ids_from_before_the_prefix_change():
+    """Audit trail across v0.2 -> v0.3: NA-S1-1234abcd and CA-S1-1234abcd are the same finding."""
+    from code_assure.model import canonical_id
+    f = {"severity": "high", "title": "t"}
+    old = {"findings": [{**f, "id": "NA-S1-1234abcd"}, {**f, "id": "NA-S3-00000000"}]}
+    new = {"findings": [{**f, "id": "CA-S1-1234abcd"}, {**f, "id": "CA-S5-99999999"}]}
+    d = diff(old, new)
+    assert d["still_open"] == ["CA-S1-1234abcd"]
+    assert d["fixed"] == ["CA-S3-00000000"] and d["new"] == ["CA-S5-99999999"]
+    assert canonical_id("CA-S1-1") == "CA-S1-1" and canonical_id("other") == "other"

@@ -41,7 +41,7 @@
   "path_to_b": {
    "target": "B",
    "finding_ids": [
-    "NA-A4-b2a66079"
+    "CA-A4-b2a66079"
    ],
    "effort_days": 0.2
   }
@@ -60,9 +60,9 @@
    "explanation": "Expensive operations (AI calls, sign-ups, uploads) have no per-user limits: one user can run up the bill or the abuse.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-S9-886883f2",
-    "NA-S9-865910aa",
-    "NA-S10-77b1c066"
+    "CA-S9-886883f2",
+    "CA-S9-865910aa",
+    "CA-S10-77b1c066"
    ],
    "finding_count": 3,
    "proven_count": 1,
@@ -75,7 +75,7 @@
    "explanation": "When something goes wrong or a setting is missing, the code carries on instead of stopping, so controls silently switch off.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-A4-b2a66079"
+    "CA-A4-b2a66079"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -88,7 +88,7 @@
    "explanation": "Changes, including agent-authored ones, reach production without a human gate, and CI/agents hold broad credentials.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-A9-fee7cb14"
+    "CA-A9-fee7cb14"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -101,7 +101,7 @@
    "explanation": "Dependency versions float and there is no bill of materials, so builds can silently change underneath you.",
    "worst_severity": "medium",
    "finding_ids": [
-    "NA-S5-d9cec804"
+    "CA-S5-d9cec804"
    ],
    "finding_count": 1,
    "proven_count": 1,
@@ -134,7 +134,7 @@
    "root_cause": "A4",
    "proposed_severity": null,
    "category": "resilience",
-   "id": "NA-A4-b2a66079",
+   "id": "CA-A4-b2a66079",
    "class": "A4"
   },
   {
@@ -159,7 +159,7 @@
    "root_cause": "A9",
    "proposed_severity": null,
    "category": "pipeline",
-   "id": "NA-A9-fee7cb14",
+   "id": "CA-A9-fee7cb14",
    "class": "A9"
   },
   {
@@ -184,7 +184,7 @@
    "root_cause": "G2",
    "proposed_severity": null,
    "category": "supply_chain",
-   "id": "NA-S5-d9cec804",
+   "id": "CA-S5-d9cec804",
    "class": "S5"
   },
   {
@@ -209,7 +209,7 @@
    "root_cause": "A6",
    "proposed_severity": "high",
    "category": "resilience",
-   "id": "NA-S9-886883f2",
+   "id": "CA-S9-886883f2",
    "class": "S9"
   },
   {
@@ -234,7 +234,7 @@
    "root_cause": "A6",
    "proposed_severity": null,
    "category": "trust",
-   "id": "NA-S9-865910aa",
+   "id": "CA-S9-865910aa",
    "class": "S9"
   },
   {
@@ -259,7 +259,7 @@
    "root_cause": "A6",
    "proposed_severity": null,
    "category": "resilience",
-   "id": "NA-S10-77b1c066",
+   "id": "CA-S10-77b1c066",
    "class": "S10"
   }
  ],
@@ -316,16 +316,16 @@
  ],
  "roadmap": {
   "30": [
-   "NA-A4-b2a66079 — Audit-log write failures are silently ignored (~0.25d)",
-   "NA-A9-fee7cb14 — Lovable auto-deploys every agent change to production (~0.25d)",
-   "NA-S5-d9cec804 — No lockfile; 3 dependencies on 'latest' (~0.25d)"
+   "CA-A4-b2a66079 — Audit-log write failures are silently ignored (~0.25d)",
+   "CA-A9-fee7cb14 — Lovable auto-deploys every agent change to production (~0.25d)",
+   "CA-S5-d9cec804 — No lockfile; 3 dependencies on 'latest' (~0.25d)"
   ],
   "60": [
-   "NA-S9-886883f2 — Unlimited paid AI calls per user (HR policy assistant) (~1d)",
-   "NA-S9-865910aa — Uploaded policy documents can steer the HR assistant (~0.5d)"
+   "CA-S9-886883f2 — Unlimited paid AI calls per user (HR policy assistant) (~1d)",
+   "CA-S9-865910aa — Uploaded policy documents can steer the HR assistant (~0.5d)"
   ],
   "90": [
-   "NA-S10-77b1c066 — Sign-up and invite endpoints have no rate limit (~0.5d)",
+   "CA-S10-77b1c066 — Sign-up and invite endpoints have no rate limit (~0.5d)",
    "G2 — establish: SBOM (software bill of materials)",
    "G5 — establish: Incident response / security contact"
   ]
@@ -336,7 +336,7 @@
    "control": "A.8.16 Monitoring activities",
    "status": "gap",
    "finding_ids": [
-    "NA-A4-b2a66079"
+    "CA-A4-b2a66079"
    ]
   },
   {
@@ -344,7 +344,7 @@
    "control": "A.8.28 Secure coding",
    "status": "gap",
    "finding_ids": [
-    "NA-S5-d9cec804"
+    "CA-S5-d9cec804"
    ]
   },
   {
@@ -352,7 +352,7 @@
    "control": "A.8.32 Change management",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-fee7cb14"
+    "CA-A9-fee7cb14"
    ]
   },
   {
@@ -360,8 +360,8 @@
    "control": "LLM10:2025 Unbounded Consumption",
    "status": "gap",
    "finding_ids": [
-    "NA-S9-886883f2",
-    "NA-S9-865910aa"
+    "CA-S9-886883f2",
+    "CA-S9-865910aa"
    ]
   },
   {
@@ -369,7 +369,7 @@
    "control": "A04:2021 Insecure Design",
    "status": "gap",
    "finding_ids": [
-    "NA-S10-77b1c066"
+    "CA-S10-77b1c066"
    ]
   },
   {
@@ -377,7 +377,7 @@
    "control": "A06:2021 Vulnerable & Outdated Components",
    "status": "gap",
    "finding_ids": [
-    "NA-S5-d9cec804"
+    "CA-S5-d9cec804"
    ]
   },
   {
@@ -385,7 +385,7 @@
    "control": "A08:2021 Software & Data Integrity Failures",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-fee7cb14"
+    "CA-A9-fee7cb14"
    ]
   },
   {
@@ -393,7 +393,7 @@
    "control": "A09:2021 Security Logging & Monitoring Failures",
    "status": "gap",
    "finding_ids": [
-    "NA-A4-b2a66079"
+    "CA-A4-b2a66079"
    ]
   },
   {
@@ -401,9 +401,9 @@
    "control": "A1.1 Capacity",
    "status": "gap",
    "finding_ids": [
-    "NA-S9-886883f2",
-    "NA-S9-865910aa",
-    "NA-S10-77b1c066"
+    "CA-S9-886883f2",
+    "CA-S9-865910aa",
+    "CA-S10-77b1c066"
    ]
   },
   {
@@ -411,8 +411,8 @@
    "control": "CC8.1 Change management",
    "status": "gap",
    "finding_ids": [
-    "NA-A9-fee7cb14",
-    "NA-S5-d9cec804"
+    "CA-A9-fee7cb14",
+    "CA-S5-d9cec804"
    ]
   },
   {
@@ -560,7 +560,7 @@
    "score": 96,
    "grade": "A",
    "finding_ids": [
-    "NA-A9-fee7cb14"
+    "CA-A9-fee7cb14"
    ]
   },
   {
@@ -571,7 +571,7 @@
    "score": 96,
    "grade": "A",
    "finding_ids": [
-    "NA-S5-d9cec804"
+    "CA-S5-d9cec804"
    ]
   },
   {
@@ -674,21 +674,21 @@
   "previous_grade": "F",
   "grade": "B",
   "fixed": [
-   "NA-A9-f3322c27",
-   "NA-AG2-f9c1eb94",
-   "NA-S1-daf3ed4c",
-   "NA-S2-98bc654c",
-   "NA-S3-685c38f3",
-   "NA-S5-ae5c7587",
-   "NA-S7-34d2fc67"
+   "CA-A9-f3322c27",
+   "CA-AG2-f9c1eb94",
+   "CA-S1-daf3ed4c",
+   "CA-S2-98bc654c",
+   "CA-S3-685c38f3",
+   "CA-S5-ae5c7587",
+   "CA-S7-34d2fc67"
   ],
   "still_open": [
-   "NA-A4-b2a66079",
-   "NA-A9-fee7cb14",
-   "NA-S10-77b1c066",
-   "NA-S5-d9cec804",
-   "NA-S9-865910aa",
-   "NA-S9-886883f2"
+   "CA-A4-b2a66079",
+   "CA-A9-fee7cb14",
+   "CA-S10-77b1c066",
+   "CA-S5-d9cec804",
+   "CA-S9-865910aa",
+   "CA-S9-886883f2"
   ],
   "new": [],
   "regressed": []

@@ -19,6 +19,19 @@ SEV_RANK = {s: i for i, s in enumerate(SEVERITIES)}  # lower = worse
 # (docs/TAXONOMY.md); verifier.py enforces it.
 PROVEN, LIKELY, HYPOTHESIS = "proven", "likely", "hypothesis"
 
+# Finding ids: CA-<class>-<8 hex of sha256(rule|file|basis)>, stable across scans for audit trails.
+# Reports before v0.3 used the prefix NA-; the hash is identical, so canonical_id() maps them.
+ID_PREFIX = "CA-"
+LEGACY_PREFIXES = ("NA-",)
+
+
+def canonical_id(finding_id: str) -> str:
+    """The current form of a finding id from any report version (NA-S5-1a2b3c4d -> CA-S5-1a2b3c4d)."""
+    for p in LEGACY_PREFIXES:
+        if finding_id.startswith(p):
+            return ID_PREFIX + finding_id[len(p):]
+    return finding_id
+
 
 @dataclass
 class Location:
@@ -52,7 +65,7 @@ class Finding:
 
     def finalize_id(self) -> None:
         basis = f"{self.rule}|{self.location.file}|{self.fingerprint_basis}"
-        self.id = f"NA-{self.cls}-{hashlib.sha256(basis.encode()).hexdigest()[:8]}"
+        self.id = f"{ID_PREFIX}{self.cls}-{hashlib.sha256(basis.encode()).hexdigest()[:8]}"
 
     def to_json(self) -> dict[str, Any]:
         d = asdict(self)
