@@ -22,7 +22,7 @@ TEXT_EXT = {
     ".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".dart", ".json",
     ".yml", ".yaml", ".toml", ".env", ".rules", ".sql", ".tf", ".sh", ".ps1",
     ".md", ".txt", ".html", ".cfg", ".ini", ".xml", ".plist", ".gradle",
-    ".kts", ".swift", ".kt", ".java", ".rb", ".go", ".rs", ".php", ".jsonc",
+    ".kts", ".swift", ".kt", ".java", ".rb", ".go", ".rs", ".php", ".jsonc", ".prisma",
 }
 MAX_BYTES = 1_000_000
 

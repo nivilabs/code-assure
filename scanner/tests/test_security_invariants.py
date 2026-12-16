@@ -65,16 +65,19 @@ def test_rule_definitions_do_not_match_themselves():
             if not f.rule.startswith(("S5.", "A9.", "AG9."))] == []
 
 
-def test_agentic_rules_do_not_match_themselves(tmp_path):
-    """With an MCP config present the repo counts as agentic, so the AG rules run over their own source too."""
+def test_pack_rules_do_not_match_themselves(tmp_path):
+    """With an MCP config and a payment SDK present, the AG and S7 packs run over their own source too."""
     import shutil
     import subprocess
     from pathlib import Path
     pkg = Path(__file__).resolve().parents[1] / "code_assure"
     shutil.copytree(pkg, tmp_path / "code_assure", ignore=shutil.ignore_patterns("__pycache__"))
     (tmp_path / ".mcp.json").write_text('{"mcpServers": {"x": {"command": "x"}}}', encoding="utf-8")
+    (tmp_path / "app.py").write_text("import stripe\n", encoding="utf-8")  # turns the payments pack on too
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
     rep = assess(str(tmp_path))
-    assert [f"{f.rule} {f.location.file}:{f.location.line}" for f in rep.findings if f.rule.startswith("AG")
-            and f.rule != "AG9.no_audit_log"] == []
+    # every rule, not just the packs: e.g. a pattern constant's own name can look like a client-exposed secret
+    assert [f"{f.rule} {f.location.file}:{f.location.line}" for f in rep.findings
+            if not f.rule.startswith(("S5.", "A9.", "AG9.")) and f.rule != "S7.pci_scope"] == []
+    assert any(f.rule == "S7.pci_scope" for f in rep.findings)  # the pack really ran

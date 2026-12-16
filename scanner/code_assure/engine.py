@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import __version__
 from . import hosting  # noqa: F401  (registers the hosting_config rule)
-from . import agentic, context, deps, pipeline  # noqa: F401  (agentic/pipeline register their rules)
+from . import agentic, context, deps, payments, pipeline  # noqa: F401  (packs register their rules)
 from .gaps import check_gaps
 from .grade import compliance, grade, path_to, roadmap, subscore, verdict
 from .model import Report, canonical_id
@@ -101,10 +101,21 @@ def assess(path: str, name: str | None = None, posture: list[str] | None = None,
             "How safely the product's AI agents are built (AG1-AG11): least-privilege tools, human approval, "
             "untrusted input, sandboxed code, MCP trust, memory isolation, delegation, budgets, audit trail, "
             "output handling, secrets.", findings, (), True, prefixes=agentic.AGENTIC_PREFIX))
+    pay = payments.detect(repo)
+    if pay["applicable"]:
+        rep.subscores.append(subscore(
+            "payments", "Payments",
+            "How safely the product takes money (" + ", ".join(pay["providers"]) + "): webhook signatures and replays, "
+            "server-side amounts, idempotency, money types, card data and PCI scope, secrets kept off the client.",
+            findings, (), True, prefixes=payments.PAYMENTS_PREFIX))
     rep.coverage = {"files_scanned": len(repo.files), "git_tracked_only": repo.is_git,
                     "layers_run": ["L1"], "not_covered": NOT_COVERED_BY_L1,
                     "posture_sources": [Path(p).name for p in posture or []],
                     "dependencies": deps.summary(inv, online, checked, scanned)}
+    if pay["applicable"]:
+        rep.coverage["not_covered"] = rep.coverage["not_covered"] + [
+            "Payments: ledger invariants, reconciliation and separation of duties need runtime data; the PCI scope "
+            "item is an estimate for your QSA, not a PCI DSS assessment"]
     if not online:
         rep.coverage["not_covered"] = rep.coverage["not_covered"] + [
             "Known vulnerabilities and registry checks for dependencies (run with --online)"]

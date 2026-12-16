@@ -46,6 +46,7 @@ _BY_CLASS = {
 _BY_RULE_PREFIX = [  # first match wins
     ("A9.script_injection", "trust"), ("A9.workflow_run_artifacts", "trust"), ("A9.self_hosted_pr", "trust"),
     ("A9.secret_echo", "secrets"), ("S4.cors", "access"), ("S9.llm_uncapped_spend", "resilience"),
+    ("S7.secret_in_public_env", "secrets"),
 ]
 
 CONTEXT_LINES = 5

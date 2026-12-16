@@ -71,6 +71,22 @@ Checked when a repository contains agents: an LLM SDK or agent framework with to
 | AG10 | Output handling | model output rendered as HTML or interpolated into SQL | LLM05 |
 | AG11 | Agent secrets | credentials in prompts, or literal secrets in MCP config | LLM02 |
 
+## Payments & money (S7 pack)
+
+Checked when the code imports a payment provider SDK (Stripe, PayPal, Razorpay, Paddle, Braintree, Adyen, Square, Lemon Squeezy, Mollie). A provider's name in a string or comment doesn't count. They produce the **Payments** focus score and count in the main grade. The PCI scope item is an estimate for your acquirer or QSA, not a PCI DSS assessment. Ledger invariants, reconciliation and separation of duties need runtime data and are listed as not covered.
+
+| Rule | What it finds | Proof | Severity |
+|---|---|---|---|
+| `S7.webhook_unverified` | payment events handled without verifying the provider's signature (Stripe, PayPal, Razorpay, Paddle, Lemon Squeezy) | likely | critical (capped until proven) |
+| `S7.webhook_replay` | payment events handled with no record of the event id (retries and replays grant twice) | hypothesis | medium |
+| `S7.client_amount` | the charge amount is read from the client request | likely | high (capped until proven) |
+| `S7.no_idempotency` | create/refund/transfer calls without idempotency keys | likely | medium |
+| `S7.paid_on_redirect` | the success page grants the paid plan without checking payment status | hypothesis | high (capped) |
+| `S7.card_data` | your own code takes card numbers and CVV instead of the provider's hosted fields (SAQ D) | likely | high (capped) |
+| `S7.secret_in_public_env` | a payment secret in a variable the framework bundles into the browser (`NEXT_PUBLIC_`, `VITE_`…) | likely | high (capped) |
+| `S7.float_money` | money columns stored as float/double (SQL, Prisma, Django, SQLAlchemy) | proven | low |
+| `S7.pci_scope` | estimated SAQ type: A (hosted checkout or fields) or D (card data in your code) | likely | info (no points) |
+
 ## Categories
 
 Every finding also carries a plain-language **category**, so readers can filter by what kind of problem it is. Categories never change severity, proof or the grade. They follow the class, with a few rule-level exceptions where the real story differs: CI script injection is **Trust** (untrusted input), not Pipeline.
