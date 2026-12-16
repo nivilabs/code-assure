@@ -18,7 +18,7 @@ from code_assure.engine import diff  # noqa: E402
 from code_assure.grade import compliance, grade, path_to, roadmap, subscore, verdict  # noqa: E402
 from code_assure.model import Finding, Gap, Location, Report  # noqa: E402
 from code_assure.rootcause import ROOT_CAUSES, assign, cluster  # noqa: E402
-from code_assure import tickets  # noqa: E402
+from code_assure import payments, tickets  # noqa: E402
 from code_assure.pipeline import PIPELINE_RULES  # noqa: E402
 from code_assure.verifier import verify  # noqa: E402
 
@@ -262,7 +262,8 @@ def _gaps(present: set[str]) -> list[Gap]:
     return [Gap(i, t, i in present, "Found." if i in present else "None.", "") for i, t in spec]
 
 
-def small_app(name: str, stack: list[str], commit: str, fs: list[Finding], present: set[str], files: int) -> dict:
+def small_app(name: str, stack: list[str], commit: str, fs: list[Finding], present: set[str], files: int,
+              payment_providers: list[str] | None = None) -> dict:
     fs = verify(fs)
     assign(fs)
     _reader_aids(fs)
@@ -285,6 +286,9 @@ def small_app(name: str, stack: list[str], commit: str, fs: list[Finding], prese
                             fs, PIPELINE_RULES, True),
                    subscore("supply_chain", "Supply chain", "The code you depend on: known vulnerabilities, look-alike "
                             "names, install scripts, pinning, licences, updates.", fs, (), True, prefixes=("S5.",))]
+    if payment_providers:  # as the engine does when the code imports a payment SDK
+        r.subscores.append(subscore("payments", "Payments", payments.explanation(payment_providers),
+                                    fs, (), True, prefixes=payments.PAYMENTS_PREFIX))
     return r.to_json()
 
 
@@ -331,7 +335,20 @@ def portfolio() -> dict[str, dict]:
         _l("A9.workflow_permissions", "A9", "Workflow has no permissions block", "low", "proven", ".github/workflows/ci.yml", 1,
            "No `permissions:` key; the token gets default write scopes.", "A compromised step can push code.",
            "Add `permissions: contents: read`.", 0.1, "CWE-250", "A05:2021"),
-    ], {"G1", "G3", "G4", "G5", "A7", "A8"}, 141)
+        # Payments pack (S7): a careful Stripe Checkout integration with two gaps.
+        _l("S7.no_idempotency", "S7", "Payment calls without idempotency keys", "medium", "likely",
+           "app/api/refunds/route.ts", 22, "1 money-moving call(s) in app/api/refunds/route.ts; no idempotency key anywhere in the file.",
+           "A retry after a timeout or a double click refunds the customer twice.",
+           "Pass an idempotency key derived from the order id on every refund call.", 0.25, "CWE-837", "A04:2021"),
+        _l("S7.float_money", "S7", "Money stored as a floating-point number", "low", "proven", "prisma/schema.prisma", 31,
+           "`total Float` in prisma/schema.prisma.", "Order totals drift by fractions of a cent and reconciliation with Stripe fails.",
+           "Store money as integer minor units (cents) with a currency code.", 0.5, "CWE-681", "A04:2021"),
+        _l("S7.pci_scope", "S7", "Estimated PCI DSS scope: SAQ A likely (hosted checkout or provider fields)", "info", "likely",
+           "app/api/checkout/route.ts", None, "Payment providers: Stripe. No raw card fields found in the code.",
+           "Your PCI DSS self-assessment questionnaire depends on whether card data touches your systems.",
+           "Confirm the SAQ type with your acquirer or QSA; keep card data out of your code to stay at SAQ A.", 0.0,
+           "CWE-311", "A04:2021"),
+    ], {"G1", "G3", "G4", "G5", "A7", "A8"}, 141, payment_providers=["Stripe"])
     return {"portfolio_ledgerly": ledgerly, "portfolio_clinicq": clinicq, "portfolio_shoplite": shoplite}
 
 

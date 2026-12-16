@@ -110,9 +110,7 @@ def assess(path: str, name: str | None = None, posture: list[str] | None = None,
     pay = payments.detect(repo)
     if pay["applicable"]:
         rep.subscores.append(subscore(
-            "payments", "Payments",
-            "How safely the product takes money (" + ", ".join(pay["providers"]) + "): webhook signatures and replays, "
-            "server-side amounts, idempotency, money types, card data and PCI scope, secrets kept off the client.",
+            "payments", "Payments", payments.explanation(pay["providers"]),
             findings, (), True, prefixes=payments.PAYMENTS_PREFIX))
     if cloud_kinds:
         providers = sorted({k.split("_")[0] for k in cloud_kinds}, key=["gcp", "aws", "azure"].index)

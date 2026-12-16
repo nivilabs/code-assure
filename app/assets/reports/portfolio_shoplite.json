@@ -21,8 +21,9 @@
   "analyzer_errors": []
  },
  "grade": "A",
- "score": 96,
+ "score": 93,
  "grade_drivers": [
+  "The frontend is the backend (A1): −3 points",
   "No supply-chain control (G2): −3 points",
   "Delivery pipeline and agents hold production authority (A9): −1 points"
  ],
@@ -40,11 +41,26 @@
  "counts": {
   "critical": 0,
   "high": 0,
-  "medium": 0,
-  "low": 2,
-  "info": 0
+  "medium": 1,
+  "low": 3,
+  "info": 1
  },
  "root_causes": [
+  {
+   "id": "A1",
+   "title": "The frontend is the backend",
+   "explanation": "Data access and business rules are enforced in the client or in BaaS rules nobody reviews, so every new feature can leak data.",
+   "worst_severity": "medium",
+   "finding_ids": [
+    "CA-S7-3611d5b1",
+    "CA-S7-a9e520b5",
+    "CA-S7-c040d560"
+   ],
+   "finding_count": 3,
+   "proven_count": 1,
+   "related_gaps": [],
+   "effort_days": 0.8
+  },
   {
    "id": "A9",
    "title": "Delivery pipeline and agents hold production authority",
@@ -75,6 +91,32 @@
   }
  ],
  "findings": [
+  {
+   "rule": "S7.no_idempotency",
+   "title": "Payment calls without idempotency keys",
+   "severity": "medium",
+   "proof": "likely",
+   "location": {
+    "file": "app/api/refunds/route.ts",
+    "line": 22,
+    "endpoint": null,
+    "context": null
+   },
+   "evidence": "1 money-moving call(s) in app/api/refunds/route.ts; no idempotency key anywhere in the file.",
+   "impact": "A retry after a timeout or a double click refunds the customer twice.",
+   "fix": "Pass an idempotency key derived from the order id on every refund call.",
+   "agent_prompt": "In app/api/refunds/route.ts, pass an idempotency key derived from the order id on every refund call. Add a test proving it.",
+   "regression_test": "Regression test for: Payment calls without idempotency keys",
+   "cwe": "CWE-837",
+   "owasp": "A04:2021",
+   "effort_days": 0.25,
+   "root_cause": "A1",
+   "proposed_severity": null,
+   "category": "business_logic",
+   "ticket": null,
+   "id": "CA-S7-3611d5b1",
+   "class": "S7"
+  },
   {
    "rule": "A9.workflow_permissions",
    "title": "Workflow has no permissions block",
@@ -126,6 +168,58 @@
    "ticket": null,
    "id": "CA-S5-ef4cbbe0",
    "class": "S5"
+  },
+  {
+   "rule": "S7.float_money",
+   "title": "Money stored as a floating-point number",
+   "severity": "low",
+   "proof": "proven",
+   "location": {
+    "file": "prisma/schema.prisma",
+    "line": 31,
+    "endpoint": null,
+    "context": null
+   },
+   "evidence": "`total Float` in prisma/schema.prisma.",
+   "impact": "Order totals drift by fractions of a cent and reconciliation with Stripe fails.",
+   "fix": "Store money as integer minor units (cents) with a currency code.",
+   "agent_prompt": "In prisma/schema.prisma, store money as integer minor units (cents) with a currency code. Add a test proving it.",
+   "regression_test": "Regression test for: Money stored as a floating-point number",
+   "cwe": "CWE-681",
+   "owasp": "A04:2021",
+   "effort_days": 0.5,
+   "root_cause": "A1",
+   "proposed_severity": null,
+   "category": "business_logic",
+   "ticket": null,
+   "id": "CA-S7-a9e520b5",
+   "class": "S7"
+  },
+  {
+   "rule": "S7.pci_scope",
+   "title": "Estimated PCI DSS scope: SAQ A likely (hosted checkout or provider fields)",
+   "severity": "info",
+   "proof": "likely",
+   "location": {
+    "file": "app/api/checkout/route.ts",
+    "line": null,
+    "endpoint": null,
+    "context": null
+   },
+   "evidence": "Payment providers: Stripe. No raw card fields found in the code.",
+   "impact": "Your PCI DSS self-assessment questionnaire depends on whether card data touches your systems.",
+   "fix": "Confirm the SAQ type with your acquirer or QSA; keep card data out of your code to stay at SAQ A.",
+   "agent_prompt": "In app/api/checkout/route.ts, confirm the SAQ type with your acquirer or QSA; keep card data out of your code to stay at SAQ A. Add a test proving it.",
+   "regression_test": "Regression test for: Estimated PCI DSS scope: SAQ A likely (hosted checkout or provider fields)",
+   "cwe": "CWE-311",
+   "owasp": "A04:2021",
+   "effort_days": 0.0,
+   "root_cause": "A1",
+   "proposed_severity": null,
+   "category": "business_logic",
+   "ticket": null,
+   "id": "CA-S7-c040d560",
+   "class": "S7"
   }
  ],
  "gaps": [
@@ -181,10 +275,14 @@
  ],
  "roadmap": {
   "30": [],
-  "60": [],
+  "60": [
+   "CA-S7-3611d5b1 — Payment calls without idempotency keys (~0.25d)"
+  ],
   "90": [
    "CA-A9-ee05ac3a — Workflow has no permissions block (~0.1d)",
    "CA-S5-ef4cbbe0 — Third-party GitHub Actions not pinned to a commit SHA (~0.25d)",
+   "CA-S7-a9e520b5 — Money stored as a floating-point number (~0.5d)",
+   "CA-S7-c040d560 — Estimated PCI DSS scope: SAQ A likely (hosted checkout or provider fields) (~0d)",
    "G2 — establish: SBOM (software bill of materials)"
   ]
  },
@@ -218,7 +316,18 @@
    "control": "A08:2021 Software & Data Integrity Failures",
    "status": "gap",
    "finding_ids": [
-    "CA-A9-ee05ac3a"
+    "CA-S7-3611d5b1",
+    "CA-A9-ee05ac3a",
+    "CA-S7-a9e520b5"
+   ]
+  },
+  {
+   "framework": "PCI DSS",
+   "control": "6.2 Bespoke software security",
+   "status": "gap",
+   "finding_ids": [
+    "CA-S7-3611d5b1",
+    "CA-S7-a9e520b5"
    ]
   },
   {
@@ -281,12 +390,6 @@
   {
    "framework": "OWASP Top 10",
    "control": "A03:2021 Injection",
-   "status": "no_l1_findings",
-   "finding_ids": []
-  },
-  {
-   "framework": "PCI DSS",
-   "control": "6.2 Bespoke software security",
    "status": "no_l1_findings",
    "finding_ids": []
   },
@@ -408,6 +511,19 @@
    "grade": "A",
    "finding_ids": [
     "CA-S5-ef4cbbe0"
+   ]
+  },
+  {
+   "id": "payments",
+   "title": "Payments",
+   "explanation": "How safely the product takes money (Stripe): webhook signatures and replays, server-side amounts, idempotency, money types, card data and PCI scope, secrets kept off the client.",
+   "applicable": true,
+   "score": 97,
+   "grade": "A",
+   "finding_ids": [
+    "CA-S7-3611d5b1",
+    "CA-S7-a9e520b5",
+    "CA-S7-c040d560"
    ]
   }
  ],

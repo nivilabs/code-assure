@@ -22,6 +22,12 @@ from .rules import CODE_EXT, is_test, rule
 
 PAYMENTS_PREFIX = ("S7.",)
 
+
+def explanation(providers: list[str]) -> str:
+    """The Payments focus score's explanation (engine and demo reports share it)."""
+    return ("How safely the product takes money (" + ", ".join(providers) + "): webhook signatures and replays, "
+            "server-side amounts, idempotency, money types, card data and PCI scope, secrets kept off the client.")
+
 _IMP = r"""(?:\bfrom|\brequire\(|\bimport)\s*['"]"""  # JS/TS import or require of a package name
 PROVIDERS = {  # imports only: a provider's name in a string or a comment is not a payment integration
     "Stripe": re.compile(r"""(?:^|\n)\s*(?:import\s+strip[e]\b|from\s+strip[e](?:\.\w+)*\s+import)|""" + _IMP
