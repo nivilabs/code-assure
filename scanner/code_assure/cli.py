@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from .engine import assess, diff
 from .markdown import render
 from .portfolio import render_md, summarize
 from .sarif import to_sarif
-from . import tickets
+from . import prcomment, tickets
 
 FAIL_LEVELS = ["critical", "high", "medium", "low"]
 
@@ -51,8 +52,16 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--no-close", action="store_true", help="don't close issues whose findings are gone")
     t.add_argument("--apply", action="store_true",
                    help="create/update the issues shown in the plan and write their numbers into the report")
+    pc = sub.add_parser("pr-comment", help="post the grade delta and new findings on a pull request (GitHub Action)")
+    pc.add_argument("report", help="JSON report with a re-test diff against the PR's base (scan --previous)")
+    pc.add_argument("--event", default=os.environ.get("GITHUB_EVENT_PATH"), help="pull_request event JSON")
+    pc.add_argument("--mode", choices=["auto", "full", "summary", "off"], default="auto",
+                    help="auto: details in private repos, summary in public ones (default)")
+    pc.add_argument("--print", dest="print_only", action="store_true", help="print the comment, don't post it")
     a = ap.parse_args(argv)
 
+    if a.cmd == "pr-comment":
+        return _pr_comment(a)
     if a.cmd == "tickets":
         return _tickets(a)
 
@@ -138,6 +147,26 @@ def _tickets(a: argparse.Namespace) -> int:
     n = tickets.link(report, repo, out["results"])
     Path(a.report).write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Linked {n} findings to their issues in {a.report}.", file=sys.stderr)
+    return 0
+
+
+def _pr_comment(a: argparse.Namespace) -> int:
+    report = _load(a.report)
+    if a.print_only:
+        print(prcomment.render(report, details=a.mode != "summary"))
+        return 0
+    if not a.event:
+        print("error: --event (or GITHUB_EVENT_PATH) is required", file=sys.stderr)
+        return 2
+    env = os.environ
+    run_url = (f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}"
+               if all(k in env for k in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID")) else None)
+    out = prcomment.from_event(report, a.event, a.mode, env.get("GITHUB_TOKEN", ""), run_url)
+    if out["action"] == "failed":
+        # Fork PRs get a read-only token. The check still passes; the job summary has the same content.
+        print(f"::warning::code-assure couldn't comment on the PR: {out['reason']}")
+    else:
+        print(f"code-assure PR comment: {out['action']}" + (f" ({out['url']})" if out.get("url") else ""), file=sys.stderr)
     return 0
 
 
