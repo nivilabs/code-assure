@@ -13,7 +13,8 @@
 | ✅ next release | Fixer: draft PRs only, deterministic verify gate, no merge tool |
 | ✅ next release | GitHub Action PR comment: grade delta vs the base commit, new findings (summary only on public repos) |
 | Later | Agentic L3 probes: canary documents and messages through the real agent flow (paid service) |
-| Later | Cloud posture from exports: AWS, Azure, GCP IAM and policies |
+| ✅ next release | Cloud posture from exports (Cloud focus score): GCP, AWS, Azure IAM, role trust, storage, network, keys, audit logs |
+| Later | Cloud posture with read-only API access (no manual export), effective permissions across policies |
 | ✅ next release | Payments & money pack (S7, Payments focus score, PCI scope estimate) |
 | Later | Domain packs: healthcare, children & education, privacy |
 | Later | L2 architecture reasoning (AI proposes, verifier decides) |

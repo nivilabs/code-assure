@@ -28,7 +28,7 @@ from typing import Any, Callable
 
 import time
 
-from . import __version__, fixes, grade as grade_mod, hosting, tickets
+from . import __version__, cloud, fixes, grade as grade_mod, hosting, tickets
 from .engine import assess
 from .markdown import render
 from .model import SEV_RANK, SEVERITIES
@@ -94,12 +94,23 @@ def assess_repo(path: str, name: str | None = None, posture_files: list[str] | N
     }
 
 
+POSTURE_PROVIDERS = ("cloudflare", "gcp", "aws", "azure")
+
+
 def assess_posture(provider: str, export_text: str | None = None, export_path: str | None = None) -> dict:
-    if provider.lower() != "cloudflare":
-        raise ToolError("Only provider='cloudflare' is supported today (API token list JSON or dashboard Token Summary).")
+    provider = provider.lower()
+    if provider not in POSTURE_PROVIDERS:
+        raise ToolError(f"provider must be one of {list(POSTURE_PROVIDERS)}.")
     if bool(export_text) == bool(export_path):
         raise ToolError("Give exactly one of export_text or export_path.")
     text = export_text if export_text else Path(export_path).expanduser().read_text(encoding="utf-8")
+    data = cloud.parse(text)
+    kind = cloud.detect(data) if data is not None else None
+    if provider != "cloudflare" and (not kind or not kind.startswith(provider)):
+        raise ToolError(f"This doesn't look like a {provider} export we read. Supported commands are listed in "
+                        "docs/CLOUD_POSTURE.md.")
+    if provider == "cloudflare" and kind:
+        raise ToolError(f"This looks like a {kind.split('_')[0]} export; pass provider='{kind.split('_')[0]}'.")
     # severities are finalised by the verifier, never here
     found = verify(hosting.posture_findings("export", text))
     return {"findings": [_brief(f.to_json()) | {"evidence": f.evidence, "fix": f.fix} for f in found],
@@ -302,10 +313,12 @@ TOOLS: list[dict[str, Any]] = [
      "fn": assess_repo},
     {"name": "assess_posture",
      "inputSchema": _schema({
-         "provider": {"type": "string", "enum": ["cloudflare"]},
+         "provider": {"type": "string", "enum": list(POSTURE_PROVIDERS)},
          "export_text": {"type": "string", "description": "The export's text (permission names only)."},
          "export_path": {"type": "string", "description": "Path to the export file."}}, ["provider"]),
-     "description": "Assess a hosting provider's token policy from an owner-made export (Cloudflare today).",
+     "description": "Assess hosting or cloud posture from an owner-made export: a Cloudflare token policy, or "
+                    "GCP / AWS / Azure CLI JSON (IAM, firewall rules, storage, key metadata, audit trails; "
+                    "docs/CLOUD_POSTURE.md). Never paste key material or token values.",
      "annotations": {**READ_ONLY, "title": "Assess hosting posture"}, "fn": assess_posture},
     {"name": "list_findings",
      "inputSchema": _schema({

@@ -30,6 +30,8 @@ ROOT_CAUSES = {
     "AG": ("Agents act with more authority than their inputs justify",
            "AI agents hold tools, data and credentials beyond what each task needs, without approval, limits or a trail, "
            "so one manipulated input can make them act."),
+    "A7": ("No security observability",
+           "Audit logs are off or short-lived, so nobody can tell who read or changed what after an incident."),
     "G2": ("No supply-chain control",
            "Dependency versions float and there is no bill of materials, so builds can silently change underneath you."),
     "G3": ("Secrets are not managed",

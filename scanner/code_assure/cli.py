@@ -31,7 +31,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--sarif", help="also write SARIF 2.1.0 here (GitHub code scanning)")
     s.add_argument("--previous", help="earlier JSON report of the same app: adds a re-test diff")
     s.add_argument("--posture", action="append", metavar="FILE",
-                   help="hosting-provider export to assess too (Cloudflare token JSON or dashboard Token Summary text); repeatable")
+                   help="hosting or cloud export to assess too: Cloudflare token JSON or Token Summary text, or GCP/AWS/Azure "
+                        "CLI JSON (docs/CLOUD_POSTURE.md); repeatable")
     s.add_argument("--online", action="store_true",
                    help="also check dependencies against OSV.dev and the public registries "
                         "(sends package names and versions, never code)")

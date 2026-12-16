@@ -9,6 +9,7 @@ Software written by LLMs and coding agents fails in recognisable ways: secrets i
 * for every finding: evidence (secrets redacted), impact, fix, a **prompt for your coding agent**, and a regression test,
 * governance gaps, a 30/60/90-day roadmap, and a compliance mapping (OWASP, SOC 2, ISO 27001, PCI DSS, OWASP LLM),
 * hosting posture: Cloudflare/Terraform IAM, deploy tokens, security headers,
+* a **Cloud** score from your own GCP, AWS or Azure CLI exports (admin identities, role trust, public storage, open ports, long-lived keys, audit logs; [how to export](docs/CLOUD_POSTURE.md)),
 * an **Agentic AI** score for products that contain AI agents (tool privileges, human approval, prompt-injection exposure, sandboxing, MCP server trust, budgets, audit trail),
 * a **Payments** score for products that take money (webhook signatures and replays, server-side amounts, idempotency, money types, card data and an estimated PCI DSS scope),
 * CI/CD pipeline strength, and a **dependency audit** (look-alike names, install scripts, licences; with `--online`, known vulnerabilities from OSV.dev and a source scan of the riskiest packages).
@@ -65,7 +66,7 @@ Other clients: run `code-assure-mcp` over stdio, e.g. `{"mcpServers": {"code-ass
 | `assess_repo` | grade, focus scores, root causes, top findings; returns a `report_id` | nothing |
 | `list_findings` / `explain_finding` | filter findings; one finding with evidence, fix, agent prompt and regression test | nothing |
 | `explain_score` | the grade's drivers, formula, caps and path to B | nothing |
-| `assess_posture` | a hosting token policy from an owner-made export (Cloudflare) | nothing |
+| `assess_posture` | an owner-made export: a Cloudflare token policy, or GCP / AWS / Azure CLI JSON | nothing |
 | `portfolio` | compare several apps | nothing |
 | `render_report` | save Markdown, JSON or SARIF | only `.code-assure/` in the assessed repo, which git ignores |
 | `plan_tickets` | dry run: the exact GitHub issues (titles and bodies) it would create, update, reopen or close | nothing |
