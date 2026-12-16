@@ -128,6 +128,7 @@
    "root_cause": "G3",
    "proposed_severity": null,
    "category": "secrets",
+   "ticket": null,
    "id": "CA-S3-fe4bc984",
    "class": "S3"
   },
@@ -153,6 +154,7 @@
    "root_cause": "A9",
    "proposed_severity": null,
    "category": "pipeline",
+   "ticket": null,
    "id": "CA-A9-d49694c9",
    "class": "A9"
   },
@@ -178,6 +180,7 @@
    "root_cause": "A1",
    "proposed_severity": "high",
    "category": "access",
+   "ticket": null,
    "id": "CA-S1-a762881d",
    "class": "S1"
   },
@@ -203,6 +206,7 @@
    "root_cause": "A4",
    "proposed_severity": null,
    "category": "resilience",
+   "ticket": null,
    "id": "CA-A4-17618348",
    "class": "A4"
   }

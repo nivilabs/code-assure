@@ -33,6 +33,22 @@ void main() {
         lines[inj.line! - start], contains(r'${{ github.event.issue.title }}'));
   });
 
+  testWidgets('a finding filed as a GitHub issue shows its issue number',
+      (tester) async {
+    _wide(tester);
+    final r = _load('acmehr_initial');
+    final i = r.findings.indexWhere((f) => f.ticket != null);
+    final (repo, n, _) = r.findings[i].ticket!;
+    expect(r.findings.where((f) => f.ticket == null), isNotEmpty);
+    await tester.pumpWidget(MaterialApp(
+        home: FindingDetail(report: r, items: r.findings, index: i)));
+    await tester.pumpAndSettle();
+    expect(find.text('Issue #$n'), findsOneWidget);
+    expect(find.textContaining('$repo#$n'), findsOneWidget);
+    expect(
+        find.textContaining('${r.findings[i].id} → issue #$n'), findsOneWidget);
+  });
+
   testWidgets('detail: prev/next buttons and arrow keys, code context shown',
       (tester) async {
     _wide(tester);

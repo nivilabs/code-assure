@@ -9,7 +9,8 @@
 | Later | Dependency audit tier 3 (`deps: deep`): source-scan every dependency, cached by package@version; Maven, Cargo, RubyGems; yarn/pnpm lockfiles |
 | ✅ v0.2 | Agentic-AI Assure Score (L1): controls AG1–AG11, OWASP LLM Top 10 mapping |
 | ✅ next release | MCP server, read-only tools: assess, list/explain findings, explain score, posture, portfolio, save report |
-| Next | MCP Ticketer (GitHub Issues, dry-run first, capped, deduplicated) and Fixer (draft PRs only, deterministic verify gate, no merge tool) |
+| ✅ next release | Ticketer: GitHub Issues from a report (CLI and MCP), dry-run first, private repos only, capped, deduplicated, issue numbers linked back into the report |
+| Next | Fixer (draft PRs only, deterministic verify gate, no merge tool) |
 | Later | Agentic L3 probes: canary documents and messages through the real agent flow (paid service) |
 | Later | Cloud posture from exports: AWS, Azure, GCP IAM and policies |
 | Later | Domain packs: payments & money handling, then healthcare, children & education, privacy |

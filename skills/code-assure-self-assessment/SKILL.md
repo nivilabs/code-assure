@@ -27,7 +27,7 @@ You run the deterministic `code-assure` scanner and explain its result. The scan
    - If an **Agentic AI** focus score is present, the product contains AI agents: explain its AG findings in terms of what a manipulated input could make the agent do.
    - Focus scores (`subscores`), e.g. **Pipeline**: how hard it is to get malicious code to production through CI/CD. Mention any pipeline finding with severity High, since CI holds deploy credentials.
    - The fastest path to a B (`verdict.path_to_b`), with effort.
-6. **Offer next steps:** fix specific findings as reviewable PRs (the `code-assure-fix-findings` skill), open the report in the web viewer (any code-assure deployment: "Open a report file"; it stays in the browser), or map to a compliance framework (`code-assure-compliance`).
+6. **Offer next steps:** file the findings as GitHub issues (`code-assure tickets .code-assure/report.json`, or MCP `plan_tickets`): **always show the user the dry run first** and add `--apply` / call `create_tickets` only after they approve it; private repos only. Fix specific findings as reviewable PRs (the `code-assure-fix-findings` skill), open the report in the web viewer (any code-assure deployment: "Open a report file"; it stays in the browser), or map to a compliance framework (`code-assure-compliance`).
 
 ## Rules
 

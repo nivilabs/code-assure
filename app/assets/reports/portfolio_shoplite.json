@@ -97,6 +97,7 @@
    "root_cause": "A9",
    "proposed_severity": null,
    "category": "pipeline",
+   "ticket": null,
    "id": "CA-A9-ee05ac3a",
    "class": "A9"
   },
@@ -122,6 +123,7 @@
    "root_cause": "G2",
    "proposed_severity": null,
    "category": "supply_chain",
+   "ticket": null,
    "id": "CA-S5-ef4cbbe0",
    "class": "S5"
   }

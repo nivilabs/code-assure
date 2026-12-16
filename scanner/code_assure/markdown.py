@@ -45,6 +45,7 @@ def render(r: dict) -> str:
         cap = f" (proposed {f['proposed_severity']}; capped until proven)" if f.get("proposed_severity") else ""
         L += [f"### {f['id']} · {f['severity'].upper()}{cap} · {PROOF[f['proof']]}",
               f"**{f['title']}** — `{where}` · {f.get('cwe') or ''} · {f.get('owasp') or ''} · root cause {f['root_cause']}", "",
+              *([f"- Tracked in: {t['repo']}#{t['number']} ({t['url']})"] if (t := f.get("ticket")) else []),
               f"- Evidence: {f['evidence']}", f"- Impact: {f['impact']}", f"- Fix: {f['fix']}",
               f"- Regression test: {f['regression_test']}", "", "Agent fix prompt:", "", "```text",
               f["agent_prompt"], "```", ""]

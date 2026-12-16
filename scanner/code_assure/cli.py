@@ -1,4 +1,4 @@
-"""Command line: ``code-assure scan PATH`` / ``diff OLD NEW`` / ``portfolio R1.json R2.json ...``."""
+"""Command line: ``code-assure scan PATH`` / ``diff OLD NEW`` / ``portfolio R1.json R2.json ...`` / ``tickets R.json``."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from .engine import assess, diff
 from .markdown import render
 from .portfolio import render_md, summarize
 from .sarif import to_sarif
+from . import tickets
 
 FAIL_LEVELS = ["critical", "high", "medium", "low"]
 
@@ -41,7 +42,19 @@ def main(argv: list[str] | None = None) -> int:
     pf.add_argument("reports", nargs="+")
     pf.add_argument("--md", help="write the Markdown summary here instead of printing it")
     pf.add_argument("--json", dest="json_out", help="also write the summary as JSON here")
+    t = sub.add_parser("tickets", help="plan GitHub issues for a JSON report (dry run unless --apply)")
+    t.add_argument("report")
+    t.add_argument("--repo", help="owner/name (must be private); default: the github.com remote of --path")
+    t.add_argument("--path", default=".", help="the assessed repository (for its remote and .assure/agent.yml)")
+    t.add_argument("--group-by", choices=["root_cause", "finding"], default="root_cause")
+    t.add_argument("--min-severity", choices=["critical", "high", "medium", "low", "info"], default="medium")
+    t.add_argument("--no-close", action="store_true", help="don't close issues whose findings are gone")
+    t.add_argument("--apply", action="store_true",
+                   help="create/update the issues shown in the plan and write their numbers into the report")
     a = ap.parse_args(argv)
+
+    if a.cmd == "tickets":
+        return _tickets(a)
 
     if a.cmd == "portfolio":
         paths = [q for pat in a.reports for q in (sorted(map(str, Path().glob(pat))) if any(ch in pat for ch in "*?[") else [pat])]
@@ -65,7 +78,9 @@ def main(argv: list[str] | None = None) -> int:
 
     report = assess(a.path, a.name, a.posture, online=a.online).to_json()
     if a.previous:
-        report["retest"] = diff(_load(a.previous), report)
+        prev = _load(a.previous)
+        report["retest"] = diff(prev, report)
+        tickets.carry_over(prev, report)  # still-open findings keep their issue numbers
     blob = json.dumps(report, indent=2, ensure_ascii=False)
     if a.out:
         Path(a.out).write_text(blob, encoding="utf-8")
@@ -90,6 +105,40 @@ def main(argv: list[str] | None = None) -> int:
 
 def _load(p: str) -> dict:
     return json.loads(Path(p).read_text(encoding="utf-8"))
+
+
+
+def _tickets(a: argparse.Namespace) -> int:
+    report = _load(a.report)
+    root = Path(a.path).resolve()
+    repo = a.repo or tickets.repo_from_remote(root)
+    if not repo:
+        print("error: no GitHub repository; pass --repo owner/name", file=sys.stderr)
+        return 2
+    try:
+        gh = tickets.GitHub(repo)
+        plan = tickets.plan(report, gh, root, a.group_by, a.min_severity, not a.no_close)
+        for w in plan["warnings"]:
+            print(f"warning: {w}", file=sys.stderr)
+        for act in plan["actions"]:
+            num = f" #{act['number']}" if act.get("number") else ""
+            print(f"{act['action']:>7}{num}  {act['title']}")
+        c = plan["counts"]
+        print(f"\n{repo}: {c['create']} to create, {c['update']} to update, {c['reopen']} to reopen, "
+              f"{c['close']} to close, {c['skip']} over the cap of {plan['cap']}.", file=sys.stderr)
+        if not a.apply:
+            print("Dry run: nothing written. Re-run with --apply to file these issues.", file=sys.stderr)
+            return 0
+        out = tickets.apply(plan, gh, root)
+    except tickets.TicketError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    for r in out["results"]:
+        print(f"{r['action']:>8} #{r.get('number', '')}  {r.get('url') or ''}")
+    n = tickets.link(report, repo, out["results"])
+    Path(a.report).write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Linked {n} findings to their issues in {a.report}.", file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":

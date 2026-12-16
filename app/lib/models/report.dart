@@ -142,6 +142,17 @@ class Finding {
   String get category => m['category']?.toString() ?? '';
   String get categoryLabel => categories[category] ?? 'Other';
 
+  /// The GitHub issue tracking this finding (set by the ticketer): (repo, number, url).
+  (String, int, String)? get ticket {
+    final t = m['ticket'];
+    if (t is! Map) return null;
+    final repo = t['repo']?.toString() ?? '';
+    final n = (t['number'] as num?)?.toInt();
+    return repo.isEmpty || n == null
+        ? null
+        : (repo, n, t['url']?.toString() ?? '');
+  }
+
   /// The flagged line number, if any.
   int? get line => (_map(m['location'])['line'] as num?)?.toInt();
 

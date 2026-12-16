@@ -60,6 +60,7 @@ class Finding:
     root_cause: str | None = None  # an A*/G* id, set by rootcause.py
     proposed_severity: str | None = None  # set by verifier when it caps
     category: str = ""  # reader bucket (Trust, Access...), set by context.py
+    ticket: dict | None = None  # {repo, number, url}: the issue tracking it, set by the ticketer
     fingerprint_basis: str = ""  # stable text used to derive the id
     id: str = ""
 
