@@ -2,6 +2,8 @@
 
 **Proof-gated security and architecture assurance for AI-built apps.** Open source (Apache-2.0).
 
+> **Early preview (pre-1.0).** code-assure is under active development and hasn't yet been validated on a wide range of real applications. Rules, scores and the report schema may still change between minor versions, and a clean report is not a guarantee that an app is secure. Pin a release tag, treat results as input to your own review, and please [report false positives and misses](https://github.com/nivilabs/code-assure/issues).
+
 Software written by LLMs and coding agents fails in recognisable ways: secrets in the bundle, open database rules, auth checked only in the UI, logic copy-pasted fifteen times. code-assure scans a repository for those failure classes and gives you:
 
 * a **grade and score** you can explain to a board ([how scores work](docs/SCORING.md)),
