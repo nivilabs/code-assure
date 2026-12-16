@@ -41,5 +41,7 @@ def test_secret_near_a_finding_never_leaks(tmp_path):
 def test_scrub_keeps_ordinary_code():
     assert scrub("    password = os.environ['DB_PASSWORD']") == "    password = os.environ['DB_PASSWORD']"
     assert scrub("def get_user_by_identifier(self, identifier):") == "def get_user_by_identifier(self, identifier):"
-    assert "redacted" in scrub("token = 'aG9sZGVyX3Rva2VuX3ZhbHVlXzEyMzQ1Njc4OTA'")
+    import base64
+    shaped = base64.b64encode(b"placeholder-" + bytes(range(65, 85))).decode()  # built at runtime: rule 3
+    assert "redacted" in scrub(f"token = '{shaped}'")
     assert scrub("x" * 400).endswith("…")
