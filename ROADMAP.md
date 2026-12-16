@@ -14,7 +14,8 @@
 | ✅ next release | GitHub Action PR comment: grade delta vs the base commit, new findings (summary only on public repos) |
 | Later | Agentic L3 probes: canary documents and messages through the real agent flow (paid service) |
 | Later | Cloud posture from exports: AWS, Azure, GCP IAM and policies |
-| Later | Domain packs: payments & money handling, then healthcare, children & education, privacy |
+| ✅ next release | Payments & money pack (S7, Payments focus score, PCI scope estimate) |
+| Later | Domain packs: healthcare, children & education, privacy |
 | Later | L2 architecture reasoning (AI proposes, verifier decides) |
 
 Suggestions welcome as issues.
