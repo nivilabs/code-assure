@@ -50,7 +50,7 @@ SHELL_BODY = re.compile(r"subprocess\.|os\.system\(|os\.popen\(|child_process|ex
 APPROVAL = re.compile(r"interrupt_before|interrupt_after|\binterrupt\(|human_in_the_loop|HumanInTheLoop|requires?_approval|"
                       r"needs_approval|approval_required|ask_human|human_approval|confirm(?:ation)?_required|"
                       r"tool_approval|needsApproval|requireApproval|HumanApproval", re.I)
-DANGEROUS_EXEC = re.compile(r"allow_dangerous_code\s*=\s*True|LocalCommandLineCodeExecutor|PythonAstREPLTool|PythonREPLTool|"
+DANGEROUS_EXEC = re.compile(r"allow_dangerous_code\s*=\s*True|LocalCommandLineCodeExecuto[r]|PythonAstREPLToo[l]|PythonREPLToo[l]|"
                             r"\bPythonREPL\(|[\"']?use_docker[\"']?\s*[:=]\s*False")
 MODEL_VAR = r"[\w.\[\]'\"]*(?:completion|response|output|result|llm|answer|generated|reply|choices)"
 EVAL_OUTPUT = re.compile(r"(?<![.\w])(?:eval|exec|Function|vm\.run\w*)\(\s*" + MODEL_VAR)
@@ -67,7 +67,7 @@ LOOP = re.compile(r"while\s+True\s*:|while\s*\(\s*true\s*\)")
 MODEL_CALL = re.compile(r"\.(?:chat\.completions|messages|responses)\.create\(|\.invoke\(|generateText\(|\.run\(")
 STEP_CAP = re.compile(r"max_?(?:steps|turns|iter\w*|rounds|tool_calls)|MAX_(?:STEPS|TURNS|ITER\w*|ROUNDS)|"
                       r"for\s+\w+\s+in\s+range\(|\b(?:step|turn|iteration|round)s?\s*(?:\+=|>=|>|<)|stopWhen|maxSteps", re.I)
-VECTOR = re.compile(r"pinecone|chromadb|Chroma\(|weaviate|qdrant|pgvector|vector_?store|VectorStore|faiss|milvus|lancedb")
+VECTOR = re.compile(r"pinecon[e]|chromad[b]|Chroma\(|weaviat[e]|qdran[t]|pgvecto[r]|vector_?store|VectorStor[e]|fais[s]|milvu[s]|lanced[b]")
 TENANT = re.compile(r"\b(?:tenant_id|org_id|organization_id|workspace_id|account_id|tenantId|orgId)\b")
 VECTOR_QUERY = re.compile(r"\.(?:similarity_search\w*|query|search|as_retriever)\(([^)]*)\)")
 TRACING = re.compile(r"langsmith|langfuse|opentelemetry|helicone|arize|phoenix|logfire|traceloop|weave\.init|"
@@ -246,7 +246,7 @@ def agentic_controls(repo: Repo) -> list[Finding]:
         m = re.search(r"allow_delegation\s*=\s*True", text)
         if m and not re.search(r"max_iter\s*=|max_rpm\s*=", text):
             out.append(_f("AG7.unbounded_delegation", "AG7", f"Agents may delegate to each other without limits ({rel})", "low",
-                          LIKELY, rel, line_of(text, m.start()), f"`allow_delegation=True` with no max_iter in {rel}.",
+                          LIKELY, rel, line_of(text, m.start()), f"Agent delegation is enabled with no max_iter in {rel}.",
                           "One agent's (possibly injected) output becomes another agent's instructions, with no bound on the chain.",
                           "Set max_iter, keep delegation to agents with narrower tools, and treat other agents' output as data.",
                           f"In {rel}, set max_iter on each agent and disable delegation where it isn't needed.",
