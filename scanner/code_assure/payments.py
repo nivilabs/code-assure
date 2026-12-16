@@ -77,7 +77,7 @@ CVV = re.compile(r"\b(?:cvv2?|cvc2?|card_?cvc|security_?code|card_?code)\b", re.
 HOSTED_FIELDS = re.compile(r"CardElement|PaymentElement|CardField|elements\.create\(|hostedFields|HostedFields|"
                            r"checkout\.sessions\.create|checkout\.Session\.create|redirectToCheckout|PayPalButtons|"
                            r"drop-?in|dropin", re.I)
-PUBLIC_SECRET = re.compile(
+EXPOSED_PAYMENT_KEY = re.compile(
     r"\b(?:NEXT_PUBLIC|VITE|REACT_APP|EXPO_PUBLIC|NUXT_PUBLIC|GATSBY|PUBLIC)_\w*?"
     r"(?:STRIP[E]|PAYPA[L]|RAZORPA[Y]|PADDL[E]|BRAINTRE[E]|ADYE[N]|SQUAR[E]|LEMO[N]|MOLLI[E])\w*?(?:SECRET|PRIVATE|_SK)\w*")
 SUCCESS_ROUTE = re.compile(r"""['"`]/[\w/-]*succes[s]\b|def\s+\w*succes[s]\w*\s*\(|success_handler""", re.I)
@@ -218,7 +218,7 @@ def payments_pack(repo: Repo) -> list[Finding]:
                               "CWE-681", 0.5, rel))
     # Payment secrets in env vars that frameworks bundle into the browser.
     for rel, text in list(_code(repo)) + [(r, t) for r, t in repo.texts(*ENV_FILES)]:
-        m = PUBLIC_SECRET.search(text)
+        m = EXPOSED_PAYMENT_KEY.search(text)
         if m:
             out.append(_f("S7.secret_in_public_env", f"Payment secret in a browser-exposed variable (`{m.group(0)[:60]}`)",
                           "high", LIKELY, rel, line_of(text, m.start()),
