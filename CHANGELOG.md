@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.1 (2026-12-16)
+
+### Added
+- **Payments focus score in the ShopLite sample report** (fictional): a refund call without an idempotency key, order totals in a float column, and the PCI DSS SAQ A estimate. The score's explanation is shared by the engine and the demo generator (`payments.explanation()`).
+
+### Changed
+- **README:** an early-preview (pre-1.0) notice. Rules, scores and the schema may still change between minor versions; pin a tag.
+
 ## v0.3.0 (2026-12-16)
 
 ### Changed

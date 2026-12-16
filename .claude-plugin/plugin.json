@@ -1,6 +1,6 @@
 {
   "name": "code-assure",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Proof-gated security and architecture assurance for AI-built repos: assess, explain the grade, fix findings as reviewable PRs, map to compliance frameworks.",
   "author": { "name": "Nivi Labs", "url": "https://github.com/nivilabs" },
   "homepage": "https://github.com/nivilabs/code-assure",

@@ -59,7 +59,7 @@ dependencies:
   code_assure_app:
     git:
       url: https://github.com/nivilabs/code-assure.git
-      ref: v0.3.0
+      ref: v0.3.1
       path: app
 ```
 
