@@ -13,6 +13,16 @@ Each fix is **one finding → one branch → one change plus a regression test �
 - Agree the scope with the user: which finding IDs (`CA-…`), or "all proven High". Default to **at most 5 PRs per session**.
 - Check for `.assure/agent.yml` in the repo. If it says `fix: false`, stop. If it limits paths, respect them.
 
+## With the code-assure MCP tools (preferred when connected)
+
+The server enforces the gate for you. For each finding:
+1. `prepare_fix(report_id, finding_id)`: needs a clean working tree; it re-scans, confirms the finding and creates `assure/fix-<id>`.
+2. Make the change and the regression test, run the project's tests yourself (code-assure never runs repo code), then commit the specific files on that branch.
+3. `verify_fix(finding_id)`: the finding must be gone, nothing new or worse, a test included for code changes, and `.assure/agent.yml` / CODEOWNERS / `.gitleaksignore` untouched. If it fails, stop and tell the user why.
+4. Show the user the result and **ask** before `open_pr(finding_id)`, which pushes only `assure/fix-<id>` and opens a **draft** PR (private repos only), labelled `assure:sensitive` when sensitive paths changed, and comments on the finding's issue if it has one.
+
+Without the MCP tools, follow the same steps by hand:
+
 ## For each finding
 
 1. Read the finding in the JSON: `evidence`, `impact`, `fix`, `agent_prompt`, `regression_test`, `location`.
