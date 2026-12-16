@@ -3,7 +3,7 @@
   "app": {
     "name": "code-assure",
     "target": "repo:code-assure",
-    "commit": "3f3050f",
+    "commit": "4666e47",
     "stack": [
       "Flutter",
       "Python",
@@ -11,14 +11,14 @@
       "Cloudflare Workers"
     ]
   },
-  "assessed_at": "2026-12-15T23:07:24+00:00",
+  "assessed_at": "2026-12-16T19:39:27+00:00",
   "engine": {
     "name": "code-assure",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "layers": [
       "L1"
     ],
-    "rules": 16,
+    "rules": 17,
     "analyzer_errors": []
   },
   "grade": "A",
@@ -63,7 +63,7 @@
       "id": "G2b",
       "title": "AI provenance (which changes were agent-written)",
       "present": true,
-      "evidence": "9 of the last 19 commits carry an AI Co-Authored-By trailer.",
+      "evidence": "26 of the last 47 commits carry an AI Co-Authored-By trailer.",
       "why_it_matters": "Auditors and acquirers ask which code an agent wrote and who reviewed it."
     },
     {
@@ -98,7 +98,7 @@
       "id": "A8",
       "title": "Security behaviour covered by tests",
       "present": true,
-      "evidence": "7 test file(s), 1 touching auth/permissions/tenancy.",
+      "evidence": "17 test file(s), 1 touching auth/permissions/tenancy.",
       "why_it_matters": "Generated tests that mock everything give coverage without testing any security behaviour."
     }
   ],
@@ -223,6 +223,18 @@
       "finding_ids": []
     },
     {
+      "framework": "SOC 2",
+      "control": "CC7.2 System monitoring",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
+      "framework": "ISO 27001",
+      "control": "A.8.15 Logging",
+      "status": "no_l1_findings",
+      "finding_ids": []
+    },
+    {
       "framework": "ISO 27001",
       "control": "A.8.16 Monitoring activities",
       "status": "no_l1_findings",
@@ -272,7 +284,7 @@
     }
   ],
   "coverage": {
-    "files_scanned": 155,
+    "files_scanned": 182,
     "git_tracked_only": true,
     "layers_run": [
       "L1"
@@ -285,7 +297,7 @@
       "Secrets in served JS bundles and mobile binaries",
       "Full git history secret scan (only .env-style files in history are checked)",
       "GitHub branch protection, environment reviewers, runner registration and cache scopes (need read-only API access)",
-      "Live cloud IAM (needs an export or read-only API access)",
+      "Live cloud IAM, network and logging, unless exported and passed with --posture (GCP, AWS, Azure: docs/CLOUD_POSTURE.md)",
       "Hosting-provider token policies, unless exported and passed with --posture (Cloudflare today)",
       "Known vulnerabilities and registry checks for dependencies (run with --online)"
     ],
@@ -322,6 +334,15 @@
       "id": "supply_chain",
       "title": "Supply chain",
       "explanation": "The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, licences, updates (offline: vulnerability lookup not run).",
+      "applicable": true,
+      "score": 100,
+      "grade": "A",
+      "finding_ids": []
+    },
+    {
+      "id": "agentic",
+      "title": "Agentic AI",
+      "explanation": "How safely the product's AI agents are built (AG1-AG11): least-privilege tools, human approval, untrusted input, sandboxed code, MCP trust, memory isolation, delegation, budgets, audit trail, output handling, secrets.",
       "applicable": true,
       "score": 100,
       "grade": "A",

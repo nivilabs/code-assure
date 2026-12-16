@@ -1,6 +1,6 @@
 # code-assure: assurance report — grade A (100/100)
 
-Assessed 2026-12-15T23:07:24+00:00 · commit `3f3050f` · engine code-assure 0.2.0 (layers: L1) · stack: Flutter, Python, Firebase, Cloudflare Workers
+Assessed 2026-12-16T19:39:27+00:00 · commit `4666e47` · engine code-assure 0.3.0 (layers: L1) · stack: Flutter, Python, Firebase, Cloudflare Workers
 
 ## Executive brief
 
@@ -12,6 +12,16 @@ Findings: 0 critical · 0 high · 0 medium · 0 low (only PROVEN findings may be
 
 
 **Path to grade B:** about 0.0 engineer-days (0 fixes).
+
+## Focus scores
+
+Each explains part of the grade; its findings already count once in the main score.
+
+| Area | Grade | Score | Findings | What it covers |
+|---|---|---|---|---|
+| Pipeline | A | 100/100 | 0 | How hard it is to get malicious code to production through CI/CD: injection, triggers, token scope, pinning, cloud keys, deploy gates, release provenance. |
+| Supply chain | A | 100/100 | 0 | The code you depend on: known vulnerabilities, look-alike names, install scripts, pinning, licences, updates (offline: vulnerability lookup not run). |
+| Agentic AI | A | 100/100 | 0 | How safely the product's AI agents are built (AG1-AG11): least-privilege tools, human approval, untrusted input, sandboxed code, MCP trust, memory isolation, delegation, budgets, audit trail, output handling, secrets. |
 
 ## Root causes (CTO view)
 
@@ -29,12 +39,12 @@ Findings: 0 critical · 0 high · 0 medium · 0 low (only PROVEN findings may be
 |---|---|---|---|
 | G1 | Threat model / data-flow inventory | present | Mentioned in docs/SCORING.md |
 | G2 | SBOM (software bill of materials) | present | Found: .github/workflows/release.yml |
-| G2b | AI provenance (which changes were agent-written) | present | 9 of the last 19 commits carry an AI Co-Authored-By trailer. |
+| G2b | AI provenance (which changes were agent-written) | present | 26 of the last 47 commits carry an AI Co-Authored-By trailer. |
 | G3 | Secrets held in a secret manager | present | Secret-manager / CI-secret usage in scanner/code_assure/gaps.py |
 | G4 | Human review gate for sensitive paths (CODEOWNERS) | present | .github/CODEOWNERS |
 | G5 | Incident response / security contact | present | SECURITY.md |
 | A7 | Security observability (audit log of sensitive actions) | present | Audit logging referenced in app/lib/widgets/score_help.dart |
-| A8 | Security behaviour covered by tests | present | 7 test file(s), 1 touching auth/permissions/tenancy. |
+| A8 | Security behaviour covered by tests | present | 17 test file(s), 1 touching auth/permissions/tenancy. |
 
 ## What's working well
 
@@ -54,6 +64,6 @@ Findings: 0 critical · 0 high · 0 medium · 0 low (only PROVEN findings may be
 - Not covered: Secrets in served JS bundles and mobile binaries
 - Not covered: Full git history secret scan (only .env-style files in history are checked)
 - Not covered: GitHub branch protection, environment reviewers, runner registration and cache scopes (need read-only API access)
-- Not covered: Live cloud IAM (needs an export or read-only API access)
+- Not covered: Live cloud IAM, network and logging, unless exported and passed with --posture (GCP, AWS, Azure: docs/CLOUD_POSTURE.md)
 - Not covered: Hosting-provider token policies, unless exported and passed with --posture (Cloudflare today)
 - Not covered: Known vulnerabilities and registry checks for dependencies (run with --online)
