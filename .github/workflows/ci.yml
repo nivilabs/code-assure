@@ -27,9 +27,9 @@ jobs:
         with: { persist-credentials: false }
       # Pinned: a floating "stable" can deprecate APIs overnight and fail analyze.
       # Bump deliberately (and fix any new lints) in its own PR.
-      - name: Install Flutter 3.44.8
+      - name: Install Flutter 3.50.3
         run: |
-          git clone --depth 1 --branch 3.44.8 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - name: Analyze, test, build
         working-directory: app

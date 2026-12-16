@@ -3,7 +3,7 @@
 // see SELF_HOSTING.md. Products built on code-assure import
 // package:code_assure_app/code_assure_app.dart instead and pass a config.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 

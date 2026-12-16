@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Default palette, dark and light. [CodeAssureApp] sets [light] when the
 /// reader picks a theme and rebuilds; an embedding app can restyle everything
