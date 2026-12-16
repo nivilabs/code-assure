@@ -11,7 +11,7 @@ PREFIXES = ("mcp__plugin_code-assure_code-assure__", "mcp__code-assure__")
 
 
 def _agent(name):
-    text = (ROOT / "agents" / f"{name}.md").read_text(encoding="utf-8")
+    text = (ROOT / "agents" / f"{name}.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     front = re.match(r"^---\n(.*?)\n---\n", text, re.S).group(1)
     fields = dict(line.split(": ", 1) for line in front.splitlines())
     tools = [t.strip() for t in fields["tools"].split(",")]
