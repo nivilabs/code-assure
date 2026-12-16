@@ -77,6 +77,7 @@ def test_pack_rules_do_not_match_themselves(tmp_path):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
     rep = assess(str(tmp_path))
-    assert [f"{f.rule} {f.location.file}:{f.location.line}" for f in rep.findings if f.rule.startswith(("AG", "S7."))
-            and f.rule not in ("AG9.no_audit_log", "S7.pci_scope")] == []
+    # every rule, not just the packs: e.g. a pattern constant's own name can look like a client-exposed secret
+    assert [f"{f.rule} {f.location.file}:{f.location.line}" for f in rep.findings
+            if not f.rule.startswith(("S5.", "A9.", "AG9.")) and f.rule != "S7.pci_scope"] == []
     assert any(f.rule == "S7.pci_scope" for f in rep.findings)  # the pack really ran
