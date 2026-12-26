@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter analyze)",
+      "Bash(flutter analyze *)",
+      "Bash(gcloud logging read *)",
+      "Bash(gcloud run services describe *)",
+      "Bash(gcloud run services list *)",
+      "Bash(gcloud run jobs describe *)",
+      "Bash(gcloud run jobs executions list *)",
+      "Bash(gcloud config get-value *)",
+      "Bash(gcloud builds list *)",
+      "Bash(gcloud builds describe *)",
+      "Bash(gcloud builds log *)",
+      "Bash(gcloud storage buckets describe *)",
+      "Bash(gcloud secrets versions list *)",
+      "Bash(gcloud secrets list *)",
+      "Bash(gcloud scheduler jobs describe *)",
+      "Bash(gcloud billing budgets list *)",
+      "Bash(gcloud auth list)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx tsc --noEmit -p .)",
+      "Bash(where *)",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_navigate",
+      "mcp__playwright__browser_close",
+      "mcp__playwright__browser_resize",
+      "mcp__playwright__browser_wait_for",
+      "mcp__playwright__browser_find",
+      "mcp__playwright__browser_console_messages",
+      "mcp__claude_ai_Google_Drive__search_files",
+      "mcp__claude_ai_Google_Drive__download_file_content",
+      "mcp__claude-in-chrome__read_console_messages"
+    ]
+  }
+}
